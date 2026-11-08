@@ -201,6 +201,16 @@
       }
     },
     {
+      "path": "sites/linkedin.com/block-extension-scanning.user.js",
+      "site_icons": [
+        "site-icons/linkedin.com.ico"
+      ],
+      "greasyfork": {
+        "id": 604327,
+        "url": "https://greasyfork.org/scripts/604327-linkedin-block-extension-scanning"
+      }
+    },
+    {
       "path": "sites/maps.google.com/correct-names.user.js",
       "greasyfork": {
         "id": 594854,
