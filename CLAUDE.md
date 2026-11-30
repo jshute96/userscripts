@@ -87,8 +87,9 @@ what it is, imports this file, and lists what differs there. In short:
 
 ## Skills
 
-* **`SourceMonkey-userscripts`: load it whenever writing, changing,
-  reviewing or debugging a userscript.** It has the workflow for a new
+* **`SourceMonkey-userscripts`: always load it before making or
+  committing any change to a userscript, and before debugging,
+  reviewing or doing other work on one.** It has the workflow for a new
   script, triage when one stops working, header and logging defaults,
   and topic references for things sites do (single-page apps, React,
   CSP-sandboxed pages, hashed class names, scrolling, shared `@require`
@@ -98,10 +99,10 @@ what it is, imports this file, and lists what differs there. In short:
   `sm-dev` (run a script in a browser, drive and inspect
   the page, read the script's logs, state and stored values), raw CDP
   for what `sm-dev` can't do (window size, real wheel input), and the
-  Playwright harness for specs. **Load it before running a script in a
-  browser or writing a spec**, rather than working from memory: the
-  tool changes, and the skill tracks it. `pnpm sm-dev help` is the
-  current reference.
+  Playwright harness for specs. **Load it before running, testing or
+  debugging a script in a browser or from a saved page, or before
+  writing or running a spec.** `pnpm sm-dev help` is the current
+  reference.
 * `tampermonkey` is a public plugin with general guidance on userscript
   syntax and development. `SourceMonkey-userscripts` says which of its
   references to read when.
@@ -136,6 +137,9 @@ at install time. After editing them in `../SourceMonkey`, run
 
 - Commit directly to `main` in this repo. Don't create branches or PRs unless requested.
 - Do not commit or push changes without getting user instructions to do so.
+- Before committing a change to a userscript, load the
+  `SourceMonkey-userscripts` skill if it isn't loaded, and follow its
+  rules for a change, such as bumping `@version`.
 - When committing, include ALL relevant changed files — check `git status` before committing to avoid missing files like TODO.md, documentation, or new files.
 
 ## Creating a new userscript
