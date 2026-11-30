@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         Strava: Show elevation gain *and loss* for each segment
+// @name         Strava: Show elevation gain *and loss* for segments and activities
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.3.3
+// @version      0.4.0
 // @description  Strava shows climbing but never descending. This adds Elevation Loss next to Elevation Gain on the segment and activity pages.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -304,7 +304,71 @@
     }
   }
 
+  // ------------------------------------------------ activity summary stats
+
+  function summaryStatsList() {
+    return document.querySelector('.activity-stats ul.inline-stats');
+  }
+
+  function summaryLabel(item) {
+    const label = item.querySelector('.label');
+    return label ? label.textContent.trim() : '';
+  }
+
+  // The summary's "Elevation" is Strava's total climbing for the ride. Sign it
+  // and add the ride's total descent beside it, summed the same way as the
+  // loss on each effort row.
+  function applyToSummary(altitude) {
+    const list = summaryStatsList();
+    if (!list) return false;
+    const items = Array.from(list.children);
+    // Matches our own relabeled "Elevation Gain" too, after a re-render that
+    // keeps the label but replaces the value.
+    const gainItem = items.find((li) => /^elevation( gain)?$/i.test(summaryLabel(li)));
+    const valueEl = gainItem && gainItem.querySelector('strong');
+    const unit = unitFromAbbr(valueEl);
+    if (!unit) return false;
+    const done = [];
+
+    // As on the segment page, the two edits are checked independently, and the
+    // marker goes on the element whose content we rewrite.
+    if (!valueEl.hasAttribute(STATS_DONE)) {
+      const first = valueEl.firstChild;
+      if (first && first.nodeType === Node.TEXT_NODE) {
+        first.textContent = '+' + first.textContent.replace(/^\s*[+−-]\s*/, '');
+      }
+      valueEl.setAttribute(STATS_DONE, '1');
+      // Strava's "Elevation" doesn't say which way; next to a loss it needs to.
+      const label = gainItem.querySelector('.label');
+      if (label) label.textContent = 'Elevation Gain';
+      done.push(`gain ${valueEl.textContent.trim()}`);
+    }
+
+    if (!items.some((li) => /elevation loss/i.test(summaryLabel(li)))) {
+      const totals = gainLoss(altitude);
+      if (!totals) return false;
+      const loss = Math.round(totals.loss * unit.factor).toLocaleString();
+      // Clone the neighbouring stat so it keeps Strava's markup and styling.
+      const item = gainItem.cloneNode(true);
+      const cloneValue = item.querySelector('strong');
+      cloneValue.innerHTML = `−${loss}${unit.labelHtml}`;
+      cloneValue.setAttribute('title', 'Elevation loss (summed from this ride)');
+      cloneValue.removeAttribute(STATS_DONE);  // Inherited from the clone source.
+      item.querySelector('.label').textContent = 'Elevation Loss';
+      gainItem.insertAdjacentElement('afterend', item);
+      // Our own gain over the same stream, for comparing against Strava's
+      // figure when checking that the two are summed comparably.
+      const ourGain = Math.round(totals.gain * unit.factor).toLocaleString();
+      done.push(`loss ${cloneValue.textContent.trim()} (our gain would be ${ourGain})`);
+    }
+
+    if (!done.length) return false;
+    console.log(TAG, `activity summary: ${done.join(', ')}`);
+    return true;
+  }
+
   function applyToActivity(altitude) {
+    applyToSummary(altitude);
     const efforts = effortsById();
     if (!efforts.size) return 0;
     const rows = Array.from(document.querySelectorAll('tr[data-segment-effort-id]'));
@@ -427,9 +491,11 @@
   // ------------------------------------------------------------------ init
 
   function init() {
-    if (document.querySelector('tr[data-segment-effort-id]')) return initActivity();
+    if (document.querySelector('tr[data-segment-effort-id]') || summaryStatsList()) {
+      return initActivity();
+    }
     if (/^\/segments\/\d+/.test(location.pathname)) return initSegment();
-    // Anything else (segment search, an activity with no efforts) is not ours.
+    // Anything else (segment search, activity subpages) is not ours.
   }
 
   init();

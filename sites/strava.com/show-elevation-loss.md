@@ -1,22 +1,22 @@
-# <img src="../../site-icons/strava.com.png" width="24" height="24" alt=""> Strava: Show elevation gain *and loss* for each segment
+# <img src="../../site-icons/strava.com.png" width="24" height="24" alt=""> Strava: Show elevation gain *and loss* for segments and activities
 
 ## Summary
 
-Adds **elevation loss** next to the elevation gain Strava shows for a
-segment, and labels both with `+` and `-` so it's clear which is
-which.
+Adds **elevation loss** next to the elevation gain Strava shows for
+segments and activities, and labels elevation changes with `+` and `-`
+to make them clear.
 
-Strava reports climbing for a segment but never descending.
-The elevation figure on the activity page isn't even the climbing number; it's
-the range of min to max elevation, unsigned.
+Strava reports climbing stats but never descending.
+The elevation figures on activity page segment rows aren't even the
+climbing stats; they're the difference of min and max elevation.
 
 This script shows gain and loss side by side on both segment and
-activity pages. It also works around a Strava bug where the gain is
-sometimes reported as zero: when that happens, it recomputes the real
-figure.
+activity pages, for each segment and for the whole ride. This also works
+around a Strava bug where the gain is sometimes reported as zero: when
+that happens, this recomputes the real figure.
 
 Everything is derived from the elevation profile the page has already
-loaded — nothing extra is fetched.
+loaded. Nothing extra is fetched.
 
 <!-- image-gallery-heading: **Segment and activity pages, before and after:** -->
 
@@ -30,7 +30,17 @@ loaded — nothing extra is fetched.
 
 ![After](screenshots/show-elevation-loss-segment-after.png)
 
-**Activity page before and after:**
+**Activity summary before and after:**
+
+<table>
+  <tr><td><b>Before</b></td><td><b>After</b></td></tr>
+  <tr>
+    <td><img src="screenshots/show-elevation-loss-summary-before.png" alt="Before"></td>
+    <td><img src="screenshots/show-elevation-loss-summary-after.png" alt="After"></td>
+  </tr>
+</table>
+
+**Activity segments before and after:**
 
 <table>
   <tr><td><b>Before</b></td><td><b>After</b></td></tr>
@@ -50,6 +60,19 @@ loaded — nothing extra is fetched.
 | Elevation Gain, where Strava reports 0 | `0 m` | `+327 m` — ours |
 | **Elevation Loss** | *absent* | `−741 m` — ours, new stat |
 | Elev Difference, Avg Grade, everything else | | unchanged |
+
+### Activity page, summary stats at the top
+
+| Stat | Before | After |
+|---|---|---|
+| Elevation | `Elevation` `1,557 ft` | `Elevation Gain` `+1,557 ft` |
+| **Elevation Loss** | *absent* | `−5,396 ft` — ours, new stat |
+
+Strava's "Elevation" here is the ride's total climbing, so it is
+relabeled to say which direction it is. The loss is summed over the
+whole altitude stream the same way as each effort row's loss, and has
+the tooltip "Elevation loss (summed from this ride)". This works on
+activities with no segment efforts too.
 
 ### Activity page, collapsed effort rows
 
@@ -315,6 +338,10 @@ Activity pages:
   full-length altitude array in metres, indexed the same way.
 * `tr[data-segment-effort-id]`, `td.name-col .stats`, the
   `span[title="Elevation difference"]`, and `abbr.unit` inside it.
+* The summary stats list `.activity-stats ul.inline-stats`, with an
+  `li` whose `.label` is "Elevation" and whose `strong` holds the
+  number and an `abbr.unit`. The new Elevation Loss stat is a clone of
+  that `li`.
 * The `title` attributes `Distance` and `Average grade` on the other two
   figures in `.stats`. If either is renamed that column simply stops
   being aligned; nothing else breaks.
@@ -327,7 +354,9 @@ Segment pages:
   `Stat_statValue` class-name prefixes, and an "Elevation Gain" stat to
   clone and sit beside.
 
-Logging is under the `[strava-elev]` prefix: init, how many rows were
+Logging is under the `[strava-elev]` prefix: init, the activity
+summary's gain and loss (with our own gain for the ride, to compare
+with Strava's), how many rows were
 updated and how many fell back to our own gain, rows updated after a
 re-render, the column widths whenever they change, the segment stat's
 value, giving up on the stream, and the unit sanity-check warning.
