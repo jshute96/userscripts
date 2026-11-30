@@ -52,6 +52,21 @@ Scripts uploaded to Greasy Fork have a `GF` link.
 | <img src="site-icons/xfinity.com_stream.png" width="16" height="16" alt=""> | [Xfinity Stream: Allow watching on Linux](sites/xfinity.com/stream-on-linux.user.js) | [doc](sites/xfinity.com/stream-on-linux.md) | [GF](https://greasyfork.org/scripts/601166-xfinity-stream-allow-watching-on-linux) | Bypass the OS check and let Linux users in. |
 | <img src="site-icons/youtube.com.png" width="16" height="16" alt=""> | [YouTube: Simple zoom and pan](sites/www.youtube.com/zoom-pan.user.js) | [doc](sites/www.youtube.com/zoom-pan.md) | [GF](https://greasyfork.org/scripts/596511-youtube-simple-zoom-and-pan) | Zoom and pan the video with the mouse, trackpad or keyboard. Drag a box and zoom to that region. Zoom Shorts to full width. |
 
+### SourceMonkey scripts
+
+These are some of my scripts published in the
+[SourceMonkey](https://github.com/jshute96/SourceMonkey) repo.<br>
+That repo also has a large collection of
+[example scripts](https://github.com/jshute96/SourceMonkey/tree/main/userscripts/examples)
+demonstrating userscript `GM_*` APIs.
+
+<!-- update_readme.py manifest=https://github.com/jshute96/SourceMonkey/blob/main/userscripts/script_manifest.json category=greasyfork,debugging -->
+| Site | Script | Doc | GF | Description |
+| :---: | --- | --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/jshute96/SourceMonkey/main/userscripts/site-icons/greasyfork.org_script_versions_new.png" width="16" height="16" alt=""> | [Greasy Fork: Fill post/update/import forms from URL parameters](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/prefill-forms-from-hash.user.js) | [doc](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/prefill-forms-from-hash.md) |  | Fills Greasy Fork's new script, new version, and import script forms from URL parameters, so they can be opened pre-filled. |
+| <img src="https://raw.githubusercontent.com/jshute96/SourceMonkey/main/userscripts/site-icons/greasyfork.org.png" width="16" height="16" alt=""> | [Greasy Fork: Show SourceMonkey's userscript test results](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/show-test-results.user.js) | [doc](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/show-test-results.md) |  | On Greasy Fork script pages, for scripts that have been tested with SourceMonkey, show the test results |
+|  | [Navigate without clicking (test helper)](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/debugging/no-click-nav.user.js) | [doc](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/debugging/no-click-nav.md) |  | Hovering a link 2s follows it, hovering Back goes back; Alt-C (hovered link), Alt-B (back) and Alt-L (asks for a URL) navigate after 3s |
+
 ### Bike sites
 
 <!-- update_readme.py category=bikes -->
