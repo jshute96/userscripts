@@ -96,7 +96,9 @@ Three requests are the entire Garmin side of the feature, and they run
 identically from either origin, because they go out through
 `GM_xmlhttpRequest` — issued by the extension rather than by the page.
 That sidesteps CORS (see below). `@connect connect.garmin.com` is
-required.
+required. `@connect sso.garmin.com` covers the redirect Garmin sends
+`/app/activities` through when the session has lapsed. Without it, the
+userscript manager asks for permission to follow that redirect.
 
 | Request | Purpose |
 | --- | --- |
@@ -515,8 +517,8 @@ attribute selectors (`[class*="TopHeaderBarView_navToggle"]`).
 
 ### Starting from Strava
 
-Strava's global nav holds the upload drop-down, in plain
-server-rendered markup with no framework:
+Strava's global nav holds the upload drop-down. Older pages (upload,
+activity) have plain server-rendered markup with no framework:
 
 ```html
 <li class="nav-item drop-down-menu upload-menu enabled">
@@ -526,11 +528,23 @@ server-rendered markup with no framework:
     …
 ```
 
-We prepend our own `<li>` to `ul.options`, reusing the
-`icon-upload-activity` span class so the label lines up with its
-neighbours instead of sitting flush left, and giving the link a `title`
-(Strava's own items have none, but ours is the one that needs
-explaining). A `MutationObserver` re-adds it if Strava re-renders the
+Newer pages (the dashboard) have a React nav with hashed CSS-module
+class names. Its + menu is the list labeled by the `#create-menu`
+button, and its items carry inline SVG icons:
+
+```html
+<a href="/upload" class="styles_button__… styles_createButton__…" id="create-menu">…</a>
+<ul class="styles_menuItems__…" aria-labelledby="create-menu">
+  <li><a href="/upload"><svg>…</svg>Upload activity</a></li>
+  …
+```
+
+We prepend our own `<li>` to whichever list the page has. For the icon,
+we copy the Upload activity item's SVG in the newer nav, or reuse the
+`icon-upload-activity` span class in the older one, so the label lines
+up with its neighbors instead of sitting flush left. We also give the
+link a `title` (Strava's own items have none, but ours is the one that
+needs explaining). A `MutationObserver` re-adds it if Strava re-renders the
 nav; a fixed `id` keeps that idempotent — which also means an edit to
 the tooltip only shows up after a page reload, not on a re-insert.
 
@@ -841,10 +855,12 @@ change event trigger the upload requests.)
 * Activity rows are `[class*="ActivityListItem_listItem"]`, each with a
   type line at `[class*="ActivityListItem_activityType__"]` and a link
   to `/app/activity/<id>`.
-* Strava's upload drop-down is `li.upload-menu ul.options`, with
-  `<li><a>` items.
-* Signed-out redirects stay on the same origin: Strava to `/login`,
-  Garmin to `/signin/`.
+* Strava's upload drop-down is `li.upload-menu ul.options` in the
+  older nav and `ul[aria-labelledby="create-menu"]` in the newer one
+  (on the dashboard), both with `<li><a>` items.
+* Signed out, Strava redirects to `/login` on the same origin. Garmin
+  redirects to `/signin/` and can go on to its sign-in server,
+  `sso.garmin.com`.
 * `<meta name="csrf-token">` and a `?bust=<version>` asset URL are in
   the server-rendered `/app/activities`.
 * `/gc-api/activitylist-service/activities/search/activities` and

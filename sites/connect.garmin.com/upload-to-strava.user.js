@@ -1,13 +1,14 @@
 // ==UserScript==
 // @name         Garmin Connect → Strava: Upload new activities with one click
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.4.9
+// @version      0.4.10
 // @description  Adds an Upload to Strava button to Garmin's toolbar and an Upload from Garmin item to Strava's upload menu. Either sends all new rides you haven't uploaded yet.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
 // @match        https://connect.garmin.com/*
 // @match        https://www.strava.com/*
 // @connect      connect.garmin.com
+// @connect      sso.garmin.com
 // @connect      www.strava.com
 // @grant        GM_xmlhttpRequest
 // @grant        GM_getValue
@@ -376,7 +377,10 @@
       // isn't a Garmin page at all.
       htmlStart: html.slice(0, 300),
     };
-    if (/\/signin/.test(finalUrl)) {
+    // Signed out, Garmin redirects to its own /signin/ and on through its
+    // sign-in server, sso.garmin.com, whose paths don't all contain
+    // "/signin". So any final URL on that host counts as the redirect.
+    if (/\/signin/.test(finalUrl) || /^https?:\/\/sso\.garmin\.com\//.test(finalUrl)) {
       return { reason: 'Garmin redirected the request to the sign-in page', detail };
     }
     // Checked after the redirect test and before the token: a 403 with a
@@ -1423,9 +1427,14 @@
   // "the tab we just opened got bounced" rather than ordinary browsing.
   const BOUNCE_WINDOW_MS = 60000;
 
-  // Strava's global nav holds the upload drop-down. Plain server-rendered
-  // markup, no framework: li.upload-menu > ul.options > li > a.
-  const STRAVA_MENU_SELECTOR = 'li.upload-menu ul.options';
+  // Strava's global nav holds the upload drop-down. It comes in two
+  // versions. Older pages (upload, activity) have plain server-rendered
+  // markup: li.upload-menu > ul.options > li > a. Newer pages (the
+  // dashboard) have a React nav with hashed class names, where the + menu
+  // is the ul labeled by its #create-menu button, and the items have
+  // inline SVG icons.
+  const STRAVA_MENU_SELECTOR =
+    'li.upload-menu ul.options, ul[aria-labelledby="create-menu"]';
   const STRAVA_MENU_ITEM_ID = 'jshute-strava-upload-from-garmin';
   // Set on the upload page's URL when we send this tab there to start a
   // run, so the page knows to start one on arrival. Bare when the link
@@ -1446,9 +1455,17 @@
     link.title = 'Download every activity that has not been sent to Strava yet ' +
       'from Garmin Connect, and upload it here';
     // Borrow the Upload activity icon so our label lines up with the
-    // items below it rather than sitting flush against the edge.
-    const icon = document.createElement('span');
-    icon.className = 'upload-activity app-icon icon-upload-activity';
+    // items below it rather than sitting flush against the edge. The
+    // newer nav draws it as an inline SVG, which we copy. The older nav
+    // uses an icon-font span.
+    const uploadSvg = list.querySelector('a[href="/upload"] svg');
+    let icon;
+    if (uploadSvg) {
+      icon = uploadSvg.cloneNode(true);
+    } else {
+      icon = document.createElement('span');
+      icon.className = 'upload-activity app-icon icon-upload-activity';
+    }
     link.appendChild(icon);
     link.appendChild(document.createTextNode('Upload from Garmin'));
     link.addEventListener('click', (event) => {
