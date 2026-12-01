@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub: Show line counts for each commit
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.1
+// @version      0.1.2
 // @description  Shows lines added and removed for each commit, in commit history, pull request, and issue pages. Merge commits are grayed out.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -98,16 +98,37 @@
       if (shaLink) rows.push({ row, repoPath: m[1], sha: m[2], before: shaLink.parentElement });
     }
     // Pull request conversation timeline: the sha link at the right of
-    // each pushed commit.
+    // each pushed commit. GitHub serves two layouts of this page. The
+    // older one is server-rendered, with the link in a `.text-right`
+    // wrapper. The newer React one has a bare `Sha__*` link.
+    const prCommitHref = /^(\/[^/]+\/[^/]+)\/pull\/\d+\/(?:commits|changes)\/([0-9a-f]{40})$/;
     for (const shaLink of document.querySelectorAll('.TimelineItem .text-right code a[href*="/pull/"]')) {
-      const m = shaLink.getAttribute('href').match(/^(\/[^/]+\/[^/]+)\/pull\/\d+\/(?:commits|changes)\/([0-9a-f]{40})$/);
+      const m = shaLink.getAttribute('href').match(prCommitHref);
       const before = shaLink.closest('.text-right');
       if (m && before) rows.push({ row: shaLink.closest('.TimelineItem'), repoPath: m[1], sha: m[2], before });
     }
+    for (const shaLink of document.querySelectorAll('a[class*="Sha__"][aria-label^="Commit "][href*="/pull/"]')) {
+      if (shaLink.closest('[data-testid="commit-row-item"]')) continue; // handled above
+      const m = shaLink.getAttribute('href').match(prCommitHref);
+      if (m) rows.push({ row: shaLink.parentElement, repoPath: m[1], sha: m[2], before: shaLink });
+    }
+    // The newer layout's Activity panel (?panel=timeline) has no sha
+    // link, only the commit title. The counts go before the timestamp
+    // at the right of the row.
+    for (const titleLink of document.querySelectorAll('[class*="activityItem__"] code > a[href*="/pull/"]')) {
+      const m = titleLink.getAttribute('href').match(prCommitHref);
+      const row = titleLink.closest('[class*="activityItem__"]');
+      const before = row.querySelector('[class*="activityActions"] > :first-child');
+      if (m && before) rows.push({ row, repoPath: m[1], sha: m[2], before });
+    }
     // Issue timeline (React): "added a commit that references this issue",
     // with the short-sha link at the right. Its href is absolute, and may
-    // name another repo.
-    for (const shaLink of document.querySelectorAll('[class*="ReferencedEventInner-module"][class*="commitActions"] a[href*="/commit/"]')) {
+    // name another repo. The first selector is for the older markup,
+    // whose classes carried a `ReferencedEventInner-module` prefix.
+    for (const shaLink of document.querySelectorAll([
+      '[class*="ReferencedEventInner-module"][class*="commitActions"] a[href*="/commit/"]',
+      '[class*="referencedCommitContainer"] [class*="commitActions"] a[href*="/commit/"]',
+    ].join(', '))) {
       const m = new URL(shaLink.href).pathname.match(/^(\/[^/]+\/[^/]+)\/commit\/([0-9a-f]{40})$/);
       if (m) rows.push({ row: shaLink.parentElement, repoPath: m[1], sha: m[2], before: shaLink });
     }
@@ -168,9 +189,16 @@
   function scan() {
     let added = 0;
     for (const { repoPath, sha, before } of findRows()) {
-      let el = before.previousElementSibling;
-      if (el && el.classList.contains(CLASS)) {
-        if (el.dataset.sha === sha) continue;
+      // Our span may no longer sit right before `before`: GitHub can add
+      // an element (a "Verified" badge) between them after we insert it.
+      // Each row's `before` has a parent of its own, so a span there is
+      // this row's.
+      let el = before.parentElement.querySelector(`:scope > .${CLASS}`);
+      if (el) {
+        if (el.dataset.sha === sha) {
+          if (el.nextElementSibling !== before) before.before(el);
+          continue;
+        }
         unwatch(el);
         el.remove(); // React reused the row for another commit
       }

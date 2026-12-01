@@ -9,7 +9,7 @@ This script adds those counts (`+1,490 -785`) beside the short ID on
 each commit in:
 
 * A repository's commit history (`/commits/...`).
-* A pull request's conversation timeline and its Commits tab.
+* A pull request's conversation timeline, Activity panel and Commits tab.
 * An issue's timeline.
 
 Merge commits are shown in gray, since they're mostly double-counting what's
@@ -70,11 +70,22 @@ private repos need.
   the short-sha link at the right of each pushed commit. The "merged
   commit ... into main" event isn't matched; its count would just repeat
   the PR's total. The counts go before its `.text-right` wrapper.
-* **Issue timeline** (React): `[class*="ReferencedEventInner-module"][class*="commitActions"]
-  a[href*="/commit/"]`, the short-sha link on each "added a commit that
+* **PR conversation** (newer React layout, which GitHub serves to some
+  signed-in users): `a[class*="Sha__"][aria-label^="Commit "][href*="/pull/"]`,
+  with the same href forms. The counts go just before the link.
+* **PR Activity panel** (newer layout, `?panel=timeline`): its rows have
+  no sha link, only the commit title,
+  `[class*="activityItem__"] code > a[href*="/pull/"]`. The counts go
+  before the row's timestamp, the first child of its
+  `[class*="activityActions"]` column.
+* **Issue timeline** (React): `[class*="referencedCommitContainer"]
+  [class*="commitActions"] a[href*="/commit/"]`, the short-sha link on each "added a commit that
   references this issue" event. Its href is absolute
   (`https://github.com/<owner>/<repo>/commit/<sha>`), and the commit can
-  be in another repo. The counts go just before the link.
+  be in another repo. The counts go just before the link. The older
+  markup, whose classes had a `ReferencedEventInner-module` prefix
+  (`[class*="ReferencedEventInner-module"][class*="commitActions"]`),
+  is still matched too.
 
 ### What we assume stays stable
 
