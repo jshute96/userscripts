@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         Google APIs Explorer: Save / copy / fullscreen buttons for JSON response
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.1
-// @description  The API explorer shows a huge JSON response in a tiny box. This makes it easier to see or get the content.
+// @version      0.1.2
+// @description  The API explorer shows a huge JSON response in a tiny box. This makes it easier to see, search or get the content.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
 // @match        https://developers.google.com/*
@@ -572,6 +572,40 @@
       log('added Save, Copy, Fullscreen buttons to response status bar');
     }
 
+    // CodeMirror 5 only puts lines near the visible area into the DOM, so the
+    // browser's find (Ctrl+F) can't reach text further away. An infinite
+    // viewportMargin makes it render every line. Above MAX_RENDER_ALL_LINES,
+    // drawing every line would stall the tab, so those keep the default.
+    const MAX_RENDER_ALL_LINES = 20000;
+    const DEFAULT_VIEWPORT_MARGIN = 10;
+    const watchedEditors = new WeakSet();
+
+    function updateViewportMargin(cm) {
+      const lines = cm.lineCount();
+      const wanted = lines <= MAX_RENDER_ALL_LINES ? Infinity : DEFAULT_VIEWPORT_MARGIN;
+      if (cm.getOption('viewportMargin') === wanted) return;
+      cm.setOption('viewportMargin', wanted);
+      if (wanted === Infinity) {
+        log(`drawing all ${lines} lines of the response so Ctrl+F can find any text`);
+      } else {
+        log(`response has ${lines} lines (over ${MAX_RENDER_ALL_LINES}), so only lines near the visible area are drawn`);
+      }
+    }
+
+    function renderAllLines() {
+      for (const cmEl of document.querySelectorAll('api-response .CodeMirror')) {
+        const cm = cmEl.CodeMirror;
+        if (!cm || typeof cm.setOption !== 'function') continue;
+        // Angular may reuse one editor for later responses, so recheck the
+        // size whenever its content changes.
+        if (!watchedEditors.has(cm)) {
+          watchedEditors.add(cm);
+          cm.on('changes', () => updateViewportMargin(cm));
+        }
+        updateViewportMargin(cm);
+      }
+    }
+
     let warnedMissingStatusBar = false;
 
     function scan() {
@@ -579,6 +613,7 @@
       for (const bar of bars) {
         enhanceStatusBar(bar);
       }
+      renderAllLines();
       if (
         bars.length === 0 &&
         !warnedMissingStatusBar &&

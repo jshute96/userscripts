@@ -10,6 +10,8 @@ This script adds three buttons:
 * **Copy**, to copy it to the clipboard.
 * **Fullscreen**, to expand the response box to fill the tab.
 
+Find (Ctrl+F or Cmd+F) also searches the whole response, including lines scrolled out of view.
+
 <!-- image-gallery-heading: **Before and after:** -->
 
 <table>
@@ -26,6 +28,7 @@ This script adds three buttons:
 * **Save** opens a save dialog for the full JSON response, with the API method's name (`<methodId>.json`) suggested, and briefly flashes **Saved**. Browsers without `showSaveFilePicker` get a plain download under that name.
 * **Copy** writes the full JSON response to the clipboard and briefly flashes **Copied**.
 * **Fullscreen** expands both the response pane and its outer `developers.google.com` iframe container to fill the browser tab, keeping the pane's rounded box, green status bar and buttons.
+* Find (Ctrl+F or Cmd+F) finds text anywhere in a response of up to 20,000 lines. For those, the response box draws every line, so they may scroll more slowly. Longer responses keep the default drawing, where find reaches only lines near the visible area.
 * While in fullscreen mode, clicking **Exit fullscreen** or pressing `Escape` restores the previous panel layout without discarding the response. The `×` close button closes the response as usual, which also leaves fullscreen.
 
 ## Implementation
@@ -88,9 +91,14 @@ Note that resizing the `<iframe>` solely via CSS on the parent page does **not**
 
 CodeMirror 5 only renders visible lines in `.CodeMirror-code`, so reading `.CodeMirror-line` text nodes would truncate long responses. However, the Angular `<code-viewer id="response-body">` component keeps the full untruncated response string in the hidden `<textarea id="code-viewer-response-body">` element's `.value` property (as well as on the `.CodeMirror` instance via `cmElement.CodeMirror.getValue()`). `getResponseText()` reads `textarea#code-viewer-response-body.value` first, with `CodeMirror.getValue()` and `.CodeMirror-line` text as fallbacks.
 
+### Making Ctrl+F reach the whole response
+
+The same line-at-a-time rendering hides off-screen text from the browser's find bar: by default CodeMirror 5 draws only the visible lines plus `viewportMargin` (10) lines above and below. Select-all and copy still get everything because CodeMirror handles them from its own document, not the DOM. `renderAllLines()`, called on each scan, sets `viewportMargin` to `Infinity` on each `api-response .CodeMirror` instance of up to `MAX_RENDER_ALL_LINES` (20,000) lines, so every line stays in the DOM. Larger responses keep the default of 10, since drawing every line would stall the tab. Angular may reuse an editor for the next response, so a `changes` listener on each editor rechecks the size when its content changes.
+
 ### What we assume stays stable
 
 * The parent page embeds the explorer in an `<iframe>` whose `src` is `https://explorer.apis.google.com/embedded.html?...`, wrapped in `div.devsite-apix` or `.apis-explorer`.
 * Inside the explorer frame, `<api-response>` contains `.single-tab-response` or `.multi-tab-response`, with a `.status-bar` child and a `<code-viewer id="response-body">` sibling/descendant.
+* The response editor is CodeMirror 5, reachable as `.CodeMirror` on its `.CodeMirror` element, with `setOption('viewportMargin', ...)`.
 * `<code-viewer id="response-body">` stores the raw response string in `textarea#code-viewer-response-body` (or exposes `.CodeMirror.getValue()`).
 * The iframe URL query string carries `methodId=<service>.<resource>.<method>`, which we sanitize to form the `<methodId>.json` download filename.
