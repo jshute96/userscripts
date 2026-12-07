@@ -74,6 +74,17 @@ whole altitude stream the same way as each effort row's loss, and has
 the tooltip "Elevation loss (summed from this ride)". This works on
 activities with no segment efforts too.
 
+When the gain and loss are within 10% of each other, as on most loop
+rides, the summary is left unchanged, showing Strava's single
+"Elevation" stat.
+
+Some activities already fill the row (Relative Effort adds a fifth
+stat), and a separate Elevation Loss stat would run past the panel's
+right edge. When the new stat would end past the row or the
+`.activity-stats` panel, the loss is instead stacked under the gain in
+the same stat. That stat keeps Strava's "Elevation" label, since the
+signs show which line is which and a longer label wraps.
+
 ### Activity page, collapsed effort rows
 
 Both the main segments table and the hidden-segments one.
@@ -356,7 +367,7 @@ Segment pages:
 
 Logging is under the `[strava-elev]` prefix: init, the activity
 summary's gain and loss (with our own gain for the ride, to compare
-with Strava's), how many rows were
+with Strava's) or that it was left as is, how many rows were
 updated and how many fell back to our own gain, rows updated after a
 re-render, the column widths whenever they change, the segment stat's
 value, giving up on the stream, and the unit sanity-check warning.

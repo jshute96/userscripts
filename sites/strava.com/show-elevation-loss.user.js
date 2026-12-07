@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Strava: Show elevation gain *and loss* for segments and activities
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.4.0
+// @version      0.4.1
 // @description  Strava shows climbing but never descending. This adds Elevation Loss next to Elevation Gain on the segment and activity pages.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -22,6 +22,12 @@
   const FEET_PER_METRE = 3.28084;
   const ROW_DONE = 'data-jshute-elev-row';
   const STATS_DONE = 'data-jshute-elev-stats';
+  // Marks the loss we stack under the summary's gain when the row is full.
+  const STACKED_LOSS = 'data-jshute-elev-stacked-loss';
+  // The activity summary adds Elevation Loss only when it differs from the gain
+  // by more than this fraction. Loop rides come out nearly equal, and a second
+  // number that just repeats the first adds nothing.
+  const SUMMARY_SPLIT_RATIO = 0.1;
   const STREAM_WAIT_MS = 20000;
   const POLL_MS = 250;
 
@@ -315,6 +321,20 @@
     return label ? label.textContent.trim() : '';
   }
 
+  // Whether the summary row no longer fits on one line: its last stat ends past
+  // the row or the panel around it, or wrapped below the first stat.
+  function summaryOverflows(list) {
+    const first = list.firstElementChild;
+    const last = list.lastElementChild;
+    if (!last) return false;
+    const container = list.closest('.activity-stats') || list.parentElement || list;
+    const limit = Math.min(list.getBoundingClientRect().right,
+      container.getBoundingClientRect().right);
+    const lastBox = last.getBoundingClientRect();
+    return lastBox.right > limit + 1 ||
+      lastBox.top >= first.getBoundingClientRect().bottom;
+  }
+
   // The summary's "Elevation" is Strava's total climbing for the ride. Sign it
   // and add the ride's total descent beside it, summed the same way as the
   // loss on each effort row.
@@ -328,6 +348,28 @@
     const valueEl = gainItem && gainItem.querySelector('strong');
     const unit = unitFromAbbr(valueEl);
     if (!unit) return false;
+    // Marked on an earlier pass as close enough to leave alone.
+    if (valueEl.getAttribute(STATS_DONE) === 'similar') return false;
+    const hasLoss = valueEl.querySelector(`[${STACKED_LOSS}]`) ||
+      items.some((li) => /^elevation loss$/i.test(summaryLabel(li)));
+    // Nothing left to do: skip summing the whole stream on every re-render.
+    if (hasLoss && valueEl.hasAttribute(STATS_DONE)) return false;
+    const totals = gainLoss(altitude);
+    if (!totals) return false;
+
+    // Compare the two numbers as they would be shown: Strava's gain and our loss.
+    if (!valueEl.hasAttribute(STATS_DONE)) {
+      const shownGain = parseFloat(valueEl.textContent.replace(/[^\d.]/g, ''));
+      const loss = totals.loss * unit.factor;
+      const larger = Math.max(shownGain, loss);
+      if (isFinite(shownGain) && larger > 0 &&
+          Math.abs(shownGain - loss) <= SUMMARY_SPLIT_RATIO * larger) {
+        valueEl.setAttribute(STATS_DONE, 'similar');
+        console.log(TAG, `activity summary: left as is; gain ${Math.round(shownGain)} ` +
+          `and loss ${Math.round(loss)} are within ${SUMMARY_SPLIT_RATIO * 100}%`);
+        return false;
+      }
+    }
     const done = [];
 
     // As on the segment page, the two edits are checked independently, and the
@@ -344,9 +386,7 @@
       done.push(`gain ${valueEl.textContent.trim()}`);
     }
 
-    if (!items.some((li) => /elevation loss/i.test(summaryLabel(li)))) {
-      const totals = gainLoss(altitude);
-      if (!totals) return false;
+    if (!hasLoss) {
       const loss = Math.round(totals.loss * unit.factor).toLocaleString();
       // Clone the neighbouring stat so it keeps Strava's markup and styling.
       const item = gainItem.cloneNode(true);
@@ -356,10 +396,29 @@
       cloneValue.removeAttribute(STATS_DONE);  // Inherited from the clone source.
       item.querySelector('.label').textContent = 'Elevation Loss';
       gainItem.insertAdjacentElement('afterend', item);
+      // Some activities already fill the row (Relative Effort, for one), and
+      // a fifth stat runs past the panel's edge. Then stack the loss under the
+      // gain in the same stat instead.
+      let stacked = false;
+      if (summaryOverflows(list)) {
+        item.remove();
+        const line = document.createElement('span');
+        line.setAttribute(STACKED_LOSS, '1');
+        line.setAttribute('title', 'Elevation loss (summed from this ride)');
+        line.innerHTML = `−${loss}${unit.labelHtml}`;
+        valueEl.appendChild(document.createElement('br'));
+        valueEl.appendChild(line);
+        // The signs show which line is which, and Strava's short label doesn't
+        // wrap under the narrow stat the way "Elevation Gain / Loss" does.
+        const label = gainItem.querySelector('.label');
+        if (label) label.textContent = 'Elevation';
+        stacked = true;
+      }
       // Our own gain over the same stream, for comparing against Strava's
       // figure when checking that the two are summed comparably.
       const ourGain = Math.round(totals.gain * unit.factor).toLocaleString();
-      done.push(`loss ${cloneValue.textContent.trim()} (our gain would be ${ourGain})`);
+      done.push(`loss ${cloneValue.textContent.trim()}${stacked ? ' stacked under the gain' : ''} ` +
+        `(our gain would be ${ourGain})`);
     }
 
     if (!done.length) return false;
