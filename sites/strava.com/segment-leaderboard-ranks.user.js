@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name         Strava: Show multiple rank summaries on segment leaderboard pane
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.2.4
+// @version      0.2.5
 // @description  Enhances the segment leaderboard to show the ranks for multiple dimensions all at once, computes a rank for My Results, and adds month and week views.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
 // @match        https://www.strava.com/activities/*
 // @grant        none
 // @noframes
-// @run-at       document-idle
+// @run-at       context-menu
 // ==/UserScript==
 
 (function () {
@@ -628,8 +628,8 @@
   // Every filter change replaces the whole .segment-leaderboard subtree, taking
   // our panel with it, so this has to re-run rather than fire once.
   function sweep() {
-    // Strava's bundles may not have run yet at document-idle, so keep trying
-    // until the model exists.
+    // Strava's bundles may not have run yet when the script starts, so keep
+    // trying until the model exists.
     if (!canExtendDropdown) canExtendDropdown = patchLeaderboardSync();
     for (const leaderboard of document.querySelectorAll('.segment-leaderboard')) {
       enhance(leaderboard);
@@ -641,6 +641,14 @@
     if (pending) return;
     pending = setTimeout(() => { pending = null; sweep(); }, DEBOUNCE_MS);
   }
+
+  // Running the script again from the menu would add a second observer and
+  // listener, with an empty cache of their own that refetches every segment.
+  if (window.jshuteRanksRunning) {
+    console.log(`${TAG} already running on this page`);
+    return;
+  }
+  window.jshuteRanksRunning = true;
 
   console.log(`${TAG} init`);
   canExtendDropdown = patchLeaderboardSync();

@@ -35,8 +35,13 @@ Once tripped, every segment leaderboard on the site
 shows "Leaderboard unavailable" for about **24 hours**, and the segment pages
 themselves fail too.
 
+To avoid those issues, this script is set to run manually for now,
+using `@run-at context-menu`. Run it from the userscript manager's menu.
+It then stays active until that page is reloaded.
+
 ## Visible changes
 
+* Nothing changes until the script is run from the userscript manager's menu.
 * A stack of `label` / `rank/total` rows appears to the right of the "Your PR"
   block, above the Top 10 table: All-time, This Year, This Month and My Results.
 * **This Month** and **This Week** are added to the leaderboard dropdown, below
@@ -200,7 +205,7 @@ Two consequences worth knowing:
   fails, `canExtendDropdown` stays false and the options are *not* injected — a
   "This Month" that quietly showed This Year would be worse than not offering
   it. The rest of the panel still works. `sweep` retries the patch, since
-  Strava's bundles may not have run at `document-idle`.
+  Strava's bundles may not have run when the script starts.
 * **The dropdown label needs correcting.** Strava rebuilds it by looking up the
   first option matching the response's `filter`, and both injected views report
   back as `current_year` — so both would read "This Year". `correctFilterLabel`
@@ -259,7 +264,7 @@ on activities with more segments (marked wontfix); a kudos script saw 24-hour
 blocks at 500ms spacing and none at 5s. The consistent lesson is that the
 request *rate* is what matters.
 
-Three consequences:
+Four consequences:
 
 * **Failed lookups are never cached.** A cached rejection would leave a segment
   permanently blank rather than retrying on the next render.
@@ -270,6 +275,10 @@ Three consequences:
   into a throttle that is still active. There is no `Retry-After` to honor.
 * Adding a dimension costs a request per segment expanded, which matters more
   than the latency of any single request.
+* **The script runs only on request** (`@run-at context-menu`), so pages
+  opened without wanting ranks send nothing. Running it a second time on the
+  same page does nothing: a second copy would have its own empty cache and
+  refetch every segment, so a `window.jshuteRanksRunning` flag stops it.
 
 Not yet done, but the obvious mitigations: send requests through one queue with
 a gap between them instead of four in parallel; back off exponentially rather
