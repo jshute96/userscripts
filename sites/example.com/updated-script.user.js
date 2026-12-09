@@ -1,14 +1,14 @@
 // ==UserScript==
 // @name         example.com: Updated script
 // @namespace    https://github.com/jshute96/userscripts
-// @version      1.0.2
+// @version      1.0.4
 // @description  Test fixture: bullet text includes a version constant so manual edits to the source file are visible on reload.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
 // @match        https://example.com/*
 // @match        http://example.com/*
 // @run-at       document-idle
-// @grant        none
+// @grant        GM_info
 // @noframes
 // @icon         example-icon.png
 // @require      installed-list.js
@@ -21,12 +21,16 @@
   // userscripts" updates to match, the new script body is being
   // picked up. If it doesn't, the install is stale (raw install
   // instead of pointer install, or browser cache, etc.).
-  const VERSION_LABEL = 'version 10';
+  const VERSION_LABEL = 'V10';
 
   const TAG = '[updated]';
-  console.log(TAG, 'init —', VERSION_LABEL);
+  const version = GM_info.script.version;
+  console.log(TAG, `init: version ${version}, label ${VERSION_LABEL}`);
 
-  jshuteAddInstalledScript('updated-script.user.js', `change-detection probe — ${VERSION_LABEL}`);
+  jshuteAddInstalledScript(
+    'updated-script.user.js',
+    `shows running version: ${version}, label: ${VERSION_LABEL}`,
+  );
 
   console.log(TAG, 'ready');
 })();

@@ -12,9 +12,10 @@ identifies which install mode the script is running under.
 ## Visible changes
 
 - A bullet appears under "Installed userscripts" reading
-  `updated-script.user.js: change-detection probe — version 10`
-  (the filename rendered as inline `<code>`; the trailing number
-  tracks the current value of `VERSION_LABEL`).
+  `updated-script.user.js: shows running version: 1.0.4, label: V10`
+  (the filename rendered as inline `<code>`). `1.0.4` is the header's
+  `@version`, read from `GM_info`, and `V10` is the current value of
+  `VERSION_LABEL`.
 
 ## Implementation
 

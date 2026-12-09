@@ -14,7 +14,7 @@ with the stored state.
 ## Visible changes
 
 - A bullet under "Installed userscripts" reads
-  `config-value.user.js: the message_value is: <value>`, where `<value>` is
+  `config-value.user.js: shows the stored message_value: <value>`, where `<value>` is
   the saved string or *unset* (italic) when nothing is stored.
 - Userscript context menu gains `Set message_value` (always) and
   `Clear message_value` (only when a value is currently stored).

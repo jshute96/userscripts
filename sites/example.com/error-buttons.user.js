@@ -1,7 +1,7 @@
 // ==UserScript==
-// @name         example.com: Error button
+// @name         example.com: Error buttons
 // @namespace    https://github.com/jshute96/userscripts
-// @version      1.1.3
+// @version      1.1.4
 // @description  Test fixture: adds "Error" buttons that throw when clicked (one from the script body, one from @require'd code), and a "Warning" button that makes the manager log a warning.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -37,7 +37,7 @@
   // show whether intra-script frames survive the way
   // error-thrower.js does for @require'd code.
   function throwFromScriptBody(detail) {
-    throw new Error(`error-button.user.js: intentional failure from the script body (${detail})`);
+    throw new Error(`error-buttons.user.js: intentional failure from the script body (${detail})`);
   }
 
   const button = document.createElement('button');
@@ -83,10 +83,9 @@
   });
 
   jshuteAddInstalledScript(
-    'error-button.user.js',
-    'adds ', button, ' and ', requireButton,
-    ' buttons that throw when clicked (the second from @require\'d code), and a ',
-    warningButton, ' button that logs a warning',
+    'error-buttons.user.js',
+    'adds ', button, ' ', requireButton, ' ', warningButton,
+    ' buttons',
   );
 
   console.log(TAG, 'ready');

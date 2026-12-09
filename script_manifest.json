@@ -107,7 +107,7 @@
       ]
     },
     {
-      "path": "sites/example.com/error-button.user.js",
+      "path": "sites/example.com/error-buttons.user.js",
       "category": "examples",
       "site_icons": [
         "sites/example.com/example-icon.png"
@@ -116,6 +116,12 @@
     {
       "path": "sites/example.com/error-on-load.user.js",
       "category": "examples",
+      "site_icons": [
+        "sites/example.com/example-icon.png"
+      ]
+    },
+    {
+      "path": "sites/example.com/hide-translations.user.js",
       "site_icons": [
         "sites/example.com/example-icon.png"
       ]

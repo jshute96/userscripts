@@ -1,4 +1,4 @@
-# <img src="example-icon.png" width="24" height="24" alt=""> example.com: Error button
+# <img src="example-icon.png" width="24" height="24" alt=""> example.com: Error buttons
 
 ## Summary
 
@@ -15,9 +15,8 @@ numbers, or to an offset into the combined injected source.
 ## Visible changes
 
 - A bullet under "Installed userscripts" reads
-  `error-button.user.js: adds [Error] and [Error from @require] buttons
-  that throw when clicked (the second from @require'd code), and a
-  [Warning] button that logs a warning`, where each
+  `error-buttons.user.js: adds [Error] [Error from @require] [Warning]
+  buttons`, where each
   `[…]` is a real `<button>` element embedded inline in the bullet
   text. The filename is rendered as inline `<code>`.
 - Clicking either Error button does nothing visible; DevTools console
@@ -39,12 +38,12 @@ and in which manager, is what this fixture exists to determine; we
 haven't recorded a verified answer yet.
 
 - **Error** — the control case. The click handler calls
-  `throwFromScriptBody()`, a local function in `error-button.user.js`,
-  which throws. Both top frames should name `error-button.user.js`.
+  `throwFromScriptBody()`, a local function in `error-buttons.user.js`,
+  which throws. Both top frames should name `error-buttons.user.js`.
 - **Error from @require** — the handler calls `jshuteThrowFromRequire()`
   in `error-thrower.js`, which throws one frame deeper still. If frames
   map back correctly, the top two name `error-thrower.js` at its own
-  line numbers, with `error-button.user.js`'s handler beneath them.
+  line numbers, with `error-buttons.user.js`'s handler beneath them.
 
 Click both and compare. What DevTools shows (it applies the injected
 entry's source map) may differ from what a manager's own log pane shows

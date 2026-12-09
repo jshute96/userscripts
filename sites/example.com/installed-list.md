@@ -14,8 +14,14 @@ collaborating through the live DOM.
 
 - Adds an `<h2>Installed userscripts</h2>` and a `<ul>` at the bottom
   of `<body>` the first time a script registers itself.
-- Each registering script appends one `<li>` listing its name and a
-  short description of what it does.
+- Each registering script adds one `<li>` listing its name and a
+  short description of what it does. The bullets are sorted by
+  filename.
+- The heading and list are up to 44rem wide, wider than example.com's
+  26em `<body>`, so most bullets fit on one line. Their text is
+  left-aligned.
+- A horizontal rule above the heading separates the section from the
+  page, at the section's width.
 
 ## Implementation
 
@@ -54,7 +60,7 @@ calls:
   bullet description.
 - `jshuteAppendAboveInstalledList(node)` — inserts arbitrary UI
   above the heading if the section already exists, otherwise appends
-  to body. Used by `error-button` so the button stays visible above
+  to body. Used by `error-buttons` so the button stays visible above
   the bullet list.
 
 ### What we assume stays stable

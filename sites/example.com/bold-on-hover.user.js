@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         example.com: Bold word on hover
 // @namespace    https://github.com/jshute96/userscripts
-// @version      1.1.2
+// @version      1.1.3
 // @description  Test fixture: bolds and reddens the single word under the mouse cursor while hovering over text.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT

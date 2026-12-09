@@ -1,4 +1,4 @@
-// error-thrower.js — used via @require by error-button.user.js, and
+// error-thrower.js — used via @require by error-buttons.user.js, and
 // by nothing else.
 //
 // Exists so a thrown error can originate in @require'd library code

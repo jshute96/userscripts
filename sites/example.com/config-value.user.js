@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         example.com: Config value with context-menu update
 // @namespace    https://github.com/jshute96/userscripts
-// @version      1.0.2
-// @description  Test fixture: adds a "the message_value is: <value>" bullet whose value is set via the userscript context menu and saved in GM storage.
+// @version      1.0.3
+// @description  Test fixture: adds a "shows the stored message_value: <value>" bullet whose value is set via the userscript context menu and saved in GM storage.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
 // @match        *://example.com/*
@@ -94,7 +94,7 @@
 
   jshuteAddInstalledScript(
     'config-value.user.js',
-    'the message_value is: ', valueSpan,
+    'shows the stored message_value: ', valueSpan,
   );
 
   console.log(TAG, 'ready');
