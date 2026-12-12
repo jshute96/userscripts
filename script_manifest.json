@@ -127,6 +127,13 @@
       ]
     },
     {
+      "path": "sites/example.com/run-at-context-menu.user.js",
+      "category": "examples",
+      "site_icons": [
+        "site-icons/icon-raw.githubusercontent.com_jshute96_userscripts_main_sites_example.com_example-icon.png"
+      ]
+    },
+    {
       "path": "sites/example.com/show-gm-info.user.js",
       "category": "examples",
       "site_icons": [
