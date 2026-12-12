@@ -1,4 +1,4 @@
-# <img src="example-icon.png" width="24" height="24" alt=""> example.com: Error on load
+# <img src="../../site-icons/icon-raw.githubusercontent.com_jshute96_userscripts_main_sites_example.com_example-icon.png" width="24" height="24" alt=""> example.com: Error on load
 
 ## Summary
 

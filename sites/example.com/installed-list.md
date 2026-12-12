@@ -6,9 +6,8 @@ Shared `@require`-able helper rather than a fixture in its own right.
 Lets each example.com userscript register a bullet under a single
 "Installed userscripts" section at the bottom of the page.
 
-Exercises `@require` end to end — resolving a relative path against
-the userscript's source URL, and several separately-sandboxed scripts
-collaborating through the live DOM.
+Exercises `@require` end to end: loading a helper by URL, and multiple
+separately-sandboxed scripts collaborating through the live DOM.
 
 ## Visible changes
 
@@ -37,16 +36,15 @@ on one DOM section.
 Each script adds the directive:
 
 ```
-// @require installed-list.js
+// @require https://raw.githubusercontent.com/jshute96/userscripts/main/sites/example.com/installed-list.js
 ```
 
-The path is resolved relative to the userscript's source URL — for
-a github raw install it picks up the sibling file in the same
-directory, and for an `install-pointer` install it picks it up from
-the same local directory. Tampermonkey downloads (or reads) the
-file once at install time and runs it in the userscript's sandbox
-immediately before the body. The body then
-calls:
+It's a full URL because some userscript managers don't resolve
+relative `@require` paths. For a script installed from a local
+directory, SourceMonkey reads the local `installed-list.js` in place
+of the URL. Other managers download the copy on GitHub, so they get
+changes to it only after a push. The manager runs the file in the
+userscript's sandbox immediately before the body. The body then calls:
 
 - `jshuteAddInstalledScript(filename, ...descriptionParts)` —
   idempotently creates the heading + `<ul>` on first call (looked

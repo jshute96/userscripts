@@ -11,9 +11,9 @@
 // @grant        GM_download
 // @inject-into  page
 // @noframes
-// @icon         example-icon.png
-// @require      installed-list.js
-// @require      error-thrower.js
+// @icon         https://raw.githubusercontent.com/jshute96/userscripts/main/sites/example.com/example-icon.png
+// @require      https://raw.githubusercontent.com/jshute96/userscripts/main/sites/example.com/installed-list.js
+// @require      https://raw.githubusercontent.com/jshute96/userscripts/main/sites/example.com/error-thrower.js
 // ==/UserScript==
 
 (function () {

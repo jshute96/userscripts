@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         example.com: Hide translated text
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.0
+// @version      1.0.0
 // @description  Removes the copies of the page's text in other languages, keeping only the one in your browser's language.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -9,8 +9,8 @@
 // @match        http://example.com/*
 // @run-at       document-end
 // @noframes
-// @icon         example-icon.png
-// @require      installed-list.js
+// @icon         https://raw.githubusercontent.com/jshute96/userscripts/main/sites/example.com/example-icon.png
+// @require      https://raw.githubusercontent.com/jshute96/userscripts/main/sites/example.com/installed-list.js
 // ==/UserScript==
 
 (function () {

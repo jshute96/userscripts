@@ -10,8 +10,8 @@
 // @run-at       document-idle
 // @grant        none
 // @noframes
-// @icon         example-icon.png
-// @require      installed-list.js
+// @icon         https://raw.githubusercontent.com/jshute96/userscripts/main/sites/example.com/example-icon.png
+// @require      https://raw.githubusercontent.com/jshute96/userscripts/main/sites/example.com/installed-list.js
 // ==/UserScript==
 
 (function () {

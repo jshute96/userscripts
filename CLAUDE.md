@@ -207,7 +207,10 @@ helpers load and how scripts cooperate through the DOM. Here:
   install. `lib/` files go in the manifest's `libraries` list, not
   `scripts`, and get their own README table.
 * **Helpers shared within one site** sit next to the scripts that need
-  them, with a bare relative `@require` (`// @require installed-list.js`).
+  them, also referenced by their full raw GitHub URL
+  (`.../main/sites/<site>/<name>.js`). Use full URLs for a local
+  `@icon` file too. Relative paths don't work in all userscript
+  managers.
 * **Greasy Fork won't accept a GitHub `@require`**, so **a script
   using `lib/` can't use Greasy Fork's import-from-GitHub
   auto-update**. Our `lib/` files are published there as libraries,

@@ -96,48 +96,48 @@
       "path": "sites/example.com/bold-on-hover.user.js",
       "category": "examples",
       "site_icons": [
-        "sites/example.com/example-icon.png"
+        "site-icons/icon-raw.githubusercontent.com_jshute96_userscripts_main_sites_example.com_example-icon.png"
       ]
     },
     {
       "path": "sites/example.com/config-value.user.js",
       "category": "examples",
       "site_icons": [
-        "sites/example.com/example-icon.png"
+        "site-icons/icon-raw.githubusercontent.com_jshute96_userscripts_main_sites_example.com_example-icon.png"
       ]
     },
     {
       "path": "sites/example.com/error-buttons.user.js",
       "category": "examples",
       "site_icons": [
-        "sites/example.com/example-icon.png"
+        "site-icons/icon-raw.githubusercontent.com_jshute96_userscripts_main_sites_example.com_example-icon.png"
       ]
     },
     {
       "path": "sites/example.com/error-on-load.user.js",
       "category": "examples",
       "site_icons": [
-        "sites/example.com/example-icon.png"
+        "site-icons/icon-raw.githubusercontent.com_jshute96_userscripts_main_sites_example.com_example-icon.png"
       ]
     },
     {
       "path": "sites/example.com/hide-translations.user.js",
       "site_icons": [
-        "sites/example.com/example-icon.png"
+        "site-icons/icon-raw.githubusercontent.com_jshute96_userscripts_main_sites_example.com_example-icon.png"
       ]
     },
     {
       "path": "sites/example.com/show-gm-info.user.js",
       "category": "examples",
       "site_icons": [
-        "sites/example.com/example-icon.png"
+        "site-icons/icon-raw.githubusercontent.com_jshute96_userscripts_main_sites_example.com_example-icon.png"
       ]
     },
     {
       "path": "sites/example.com/updated-script.user.js",
       "category": "examples",
       "site_icons": [
-        "sites/example.com/example-icon.png"
+        "site-icons/icon-raw.githubusercontent.com_jshute96_userscripts_main_sites_example.com_example-icon.png"
       ]
     },
     {
