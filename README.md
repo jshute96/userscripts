@@ -54,11 +54,15 @@ Scripts uploaded to Greasy Fork have a `GF` link.
 
 ### SourceMonkey scripts
 
-These are some of my scripts published in the
-[SourceMonkey](https://github.com/jshute96/SourceMonkey) repo.<br>
-That repo also has a large collection of
-[example scripts](https://github.com/jshute96/SourceMonkey/tree/main/userscripts/examples)
-demonstrating userscript `GM_*` APIs.
+Several of my scripts are published in the
+[SourceMonkey](https://github.com/jshute96/SourceMonkey) repo instead.  
+There are two collections of example scripts:
+
+- [**Scripts that run on example.com**](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/README.md#examples-that-run-on-examplecom),
+  showing various userscript and manager features.
+- [**Demo pages and scripts for each `GM` API and header**](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/README.md#userscript-api-and-header-demos).
+
+These scripts are useful on Greasy Fork and for page debugging:
 
 <!-- update_readme.py manifest=https://github.com/jshute96/SourceMonkey/blob/main/userscripts/script_manifest.json category=greasyfork,debugging -->
 | Site | Script | Doc | GF | Description |
