@@ -6,19 +6,19 @@
 previewer that renders files GitHub-style in the browser. When you
 browse to a directory, it shows a bare list of links.
 
-This script adds a local bar at the top:
+This script adds a header bar at the top:
 
-- **Path**: the current file or directory, relative to the one go-grip
-  serves.
+- **Path** shows the current path, relative to the directory go-grip serves.
   Edit it and press Enter (or click **Go**) to jump to another
   directory or file.
-- **Up**: go to the directory the file or directory is in.
+- Click **Up** to go to the parent directory.
+- The header bar also shows on go-grip's "not found" page, so a mistyped path is easy to fix.
 
-It also lists directories first, then a blank line, then files, also adding a
-`..` directory entry if this isn't the top-level directory.
+This script also reorders the directory listing to have:
 
-The bar also shows on go-grip's "404 page not found" page, so a
-mistyped path is easy to fix.
+- Directories first, with an added `..` directory to go up,
+- Then `README.md`, if it exists,
+- Then any other files.
 
 The script runs on `localhost` ports 6419 (go-grip's default) to 6422,
 for running a few go-grip servers at once with `-p`. For other ports,
@@ -30,8 +30,9 @@ add an `@match` line.
   `Path:`, a text box with the current path, and **Go** and **Up**
   buttons.
   - **Up** is disabled at the top directory.
-- The listing is grouped: `..` (except at the top), directories, a
-  blank line, then files.
+- The listing is grouped, with a blank line between groups: `..`
+  (except at the top) and directories, then `README.md` in bold, then
+  the other files.
 - The same bar on go-grip's plain-text 404 page and on rendered
   markdown files. On markdown files it follows go-grip's light or dark
   theme, and go-grip's theme toggle moves up into it.
@@ -51,9 +52,11 @@ are all `<a>` (an empty directory is an empty `<pre>`). A missing path
 gets Go's `404 page not found` as `text/plain`, which Chrome shows
 inside a `<pre>`; we match it by content type and text.
 
-To group the listing, we split the `<pre>`'s links by whether the
-`href` ends in `/`, and rebuild its children as directories, a blank
-line, then files, one per line, keeping Go's sorted order within each.
+To group the listing, we split the `<pre>`'s links into directories
+(`href` ends in `/`), `README.md` (link text, any case) and the other
+files. We rebuild its children as those three groups, one link per line,
+with a blank line between non-empty groups, keeping Go's sorted order
+within each. `README.md` gets `font-weight: bold` as an inline style.
 The original `<a>` elements are reused; nothing else holds references
 to them. Outside the top directory we add an `<a href="../">..</a>`
 first. The rebuilt `<pre>` must not start with a newline: the HTML

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         go-grip: Add path box and Up button
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.5
+// @version      0.1.6
 // @description  Add a bar with an editable path and an Up button to the go-grip markdown preview's pages and directory listings, and list directories before files.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -154,24 +154,33 @@
     log('bar added for', location.pathname);
   }
 
-  // Rebuild the listing as directories (names ending in "/"), a blank
-  // line, then files, keeping Go's order within each. Outside the top
-  // directory, a ".." entry comes first.
+  // Rebuild the listing as sections separated by blank lines:
+  // directories (names ending in "/"), README.md in bold, then the other
+  // files, keeping Go's order within each. Outside the top directory, a
+  // ".." entry comes first.
   function regroupListing(pre) {
     if (pre.dataset.goGripDirnav) return;
     pre.dataset.goGripDirnav = 'regrouped';
     const links = [...pre.children];
-    const dirs = links.filter((a) => a.getAttribute('href').endsWith('/'));
-    const files = links.filter((a) => !a.getAttribute('href').endsWith('/'));
+    const isDir = (a) => a.getAttribute('href').endsWith('/');
+    const isReadme = (a) => !isDir(a) && /^readme\.md$/i.test(a.textContent);
+    const dirs = links.filter(isDir);
+    const readmes = links.filter(isReadme);
+    const files = links.filter((a) => !isDir(a) && !isReadme(a));
+    for (const a of readmes) a.style.fontWeight = 'bold';
     if (location.pathname !== '/') {
       const up = document.createElement('a');
       up.href = '../';
       up.textContent = '..';
       dirs.unshift(up);
     }
-    const lines = dirs.length && files.length ? [...dirs, null, ...files] : [...dirs, ...files];
+    // Join the non-empty sections with a blank line between each.
+    const lines = [dirs, readmes, files]
+      .filter((section) => section.length)
+      .flatMap((section, i) => (i ? [null, ...section] : section));
     pre.replaceChildren(...lines.flatMap((a) => (a ? [a, '\n'] : ['\n'])));
-    log('listing regrouped:', links.length - files.length, 'directories,', files.length, 'files');
+    log('listing regrouped:', links.length - readmes.length - files.length, 'directories,',
+      readmes.length + files.length, 'files');
   }
 
   log('init');
