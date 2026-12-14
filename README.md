@@ -16,9 +16,24 @@ My modest ambition: **Fix the internet.**  Every broken or annoying website I us
 
 ## My userscripts
 
+**Categories:**
+
+- [Miscellaneous](#miscellaneous): various sites.
+- [Developer tools](#developer-tools): GitHub, API sites, JSON, Markdown, and other developer tools.
+- [Greasy Fork](#greasy-fork-from-sourcemonkey): Show script test results, and other helpers (in the [SourceMonkey](https://github.com/jshute96/SourceMonkey) repo).
+- [Bike sites](#bike-sites): Strava, Trailforks, Garmin Connect, and Pinkbike.
+- [Keyboard comment navigation](#keyboard-comment-navigation):
+  hotkeys for reading comments on news and forum sites.
+- [Shared libraries](#shared-libraries): helpers that scripts load with
+  `@require`.
+- Examples, in the [SourceMonkey](https://github.com/jshute96/SourceMonkey) repo:
+  - [Scripts that run on example.com](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/README.md#examples-that-run-on-examplecom),
+    showing various userscript and manager features.
+  - [Demo pages and scripts for each `GM` API and header](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/README.md#userscript-api-and-header-demos).
+
 All scripts have a `doc`, describing what it does and how it works in more detail.
 <br>
-Scripts uploaded to Greasy Fork have a `GF` link.
+Scripts published on Greasy Fork have a `GF` link.
 
 ### Miscellaneous
 
@@ -26,16 +41,9 @@ Scripts uploaded to Greasy Fork have a `GF` link.
 | &nbsp;Site&nbsp; | Script | Doc | GF | Description |
 | :---: | --- | --- | --- | --- |
 | <img src="site-icons/amazon.com.ico" width="16" height="16" alt=""> | [Amazon: Show orders not yet delivered](sites/amazon.com/show-not-yet-delivered.user.js) | [doc](sites/amazon.com/show-not-yet-delivered.md) | [GF](https://greasyfork.org/scripts/604064-amazon-show-orders-not-yet-delivered) | Adds a "Not Yet Delivered" tab on the "Your Orders" page, next to "Not Yet Shipped". |
-| <img src="site-icons/chrome-logo.png" width="16" height="16" alt=""> | [Chrome: Better JSON viewer](sites/any/chrome-json-viewer.user.js) | [doc](sites/any/chrome-json-viewer.md) | [GF](https://greasyfork.org/scripts/601162-chrome-better-json-viewer) | Replace Chrome's JSON viewer with one that pretty-prints by default, and has syntax highlighting. |
 | <img src="site-icons/chrome-logo.png" width="16" height="16" alt=""> | [Chrome Image Viewer: Simple zoom and pan](sites/any/image-zoom-pan.user.js) | [doc](sites/any/image-zoom-pan.md) | [GF](https://greasyfork.org/scripts/601159-chrome-image-viewer-simple-zoom-and-pan) | Enhance Chrome's standalone image viewer (for links to PNG, JPG, etc. files) with zoom and pan, controlled by mouse, keyboard or trackpad. |
 | <img src="site-icons/feedly.com.png" width="16" height="16" alt=""> | [Feedly: Add Oldest/Newest buttons for single-click order toggle](sites/feedly.com/sort-filter-presets.user.js) | [doc](sites/feedly.com/sort-filter-presets.md) | [GF](https://greasyfork.org/scripts/591538-feedly-add-oldest-newest-buttons-for-single-click-order-toggle) | Adds Oldest and Newest buttons to a feed's toolbar, applying sort order and unread-only filters in one click instead of four. |
 | <img src="site-icons/feedly.com.png" width="16" height="16" alt=""> | [Feedly: Scroll Index page to top](sites/feedly.com/scroll-index-to-top.user.js) | [doc](sites/feedly.com/scroll-index-to-top.md) | [GF](https://greasyfork.org/scripts/591537-feedly-scroll-index-page-to-top) | Fixes the Index page landing part-way down: navigating to it (e.g. with G-then-I) now opens scrolled to the top, as expected. |
-| <img src="site-icons/github.com.png" width="16" height="16" alt=""> | [GitHub: Link to github.io pages](sites/github.com/github-pages-link.user.js) | [doc](sites/github.com/github-pages-link.md) | [GF](https://greasyfork.org/scripts/602798-github-link-to-github-io-pages) | Adds a github.io button next to Raw on file pages, opening the file on the repo's GitHub Pages site. Shown only when the site has that file. |
-| <img src="site-icons/github.com.png" width="16" height="16" alt=""> | [GitHub: Show line counts for each commit](sites/github.com/commit-list-line-counts.user.js) | [doc](sites/github.com/commit-list-line-counts.md) | [GF](https://greasyfork.org/scripts/601164-github-show-line-counts-for-each-commit) | Shows lines added and removed for each commit, in commit history, pull request, and issue pages. Merge commits are grayed out. |
-| <img src="site-icons/github.com.png" width="16" height="16" alt=""> | [GitHub: View HTML files inline](sites/github.com/html-file-preview.user.js) | [doc](sites/github.com/html-file-preview.md) | [GF](https://greasyfork.org/scripts/601165-github-view-html-files-inline) | Adds a Preview view to .html files, next to Code and Blame, just like Markdown files have. The HTML is sandboxed and doesn't run scripts. |
-|  | [go-grip: Add path box and Up button](sites/go-grip/directory-nav.user.js) | [doc](sites/go-grip/directory-nav.md) |  | Add a bar with an editable path and an Up button to the go-grip markdown preview's pages and directory listings, and list directories before files. |
-|  | [go-grip: Add toggle to pause auto-reload](sites/go-grip/auto-reload-toggle.user.js) | [doc](sites/go-grip/auto-reload-toggle.md) |  | Add a button to the go-grip markdown preview to pause auto-reload while you read, and skip reloads when this page's file didn't change. |
-| <img src="site-icons/developers.google.com.png" width="16" height="16" alt=""> | [Google APIs Explorer: Save / copy / fullscreen buttons for JSON response](sites/developers.google.com/api-explorer-response-controls.user.js) | [doc](sites/developers.google.com/api-explorer-response-controls.md) | [GF](https://greasyfork.org/scripts/601163-google-apis-explorer-save-copy-fullscreen-buttons-for-json-response) | The API explorer shows a huge JSON response in a tiny box. This makes it easier to see, search or get the content. |
 | <img src="site-icons/calendar.google.com.png" width="16" height="16" alt=""> | [Google Calendar: Highlight matching meeting rooms](sites/calendar.google.com/highlight-local-rooms.user.js) | [doc](sites/calendar.google.com/highlight-local-rooms.md) | [GF](https://greasyfork.org/scripts/591535-google-calendar-highlight-matching-meeting-rooms) | Highlights meeting locations matching a regex you configure, so your own building stands out in a long room list. Also formats the room list one room per line. |
 | <img src="site-icons/google.com_maps.ico" width="16" height="16" alt=""> | [Google Maps: Correct names: Lake Ontario & Gulf of Mexico](sites/maps.google.com/correct-names.user.js) | [doc](sites/maps.google.com/correct-names.md) | [GF](https://greasyfork.org/scripts/594854-google-maps-correct-names-lake-ontario-gulf-of-mexico) | Google shows wrong place names for US users. Use the correct labels the rest of the world sees. |
 | <img src="site-icons/instagram.com.ico" width="16" height="16" alt=""> | [Instagram: Fullscreen images and video, video seek bar, keyboard shortcuts](sites/instagram.com/fullscreen-and-keyboard.user.js) | [doc](sites/instagram.com/fullscreen-and-keyboard.md) | [GF](https://greasyfork.org/scripts/601161-instagram-fullscreen-images-and-video-video-seek-bar-keyboard-shortcuts) | View images and videos full screen, add a progress bar on videos, and add keyboard shortcuts to step through posts |
@@ -52,24 +60,30 @@ Scripts uploaded to Greasy Fork have a `GF` link.
 | <img src="site-icons/xfinity.com_stream.png" width="16" height="16" alt=""> | [Xfinity Stream: Allow watching on Linux](sites/xfinity.com/stream-on-linux.user.js) | [doc](sites/xfinity.com/stream-on-linux.md) | [GF](https://greasyfork.org/scripts/601166-xfinity-stream-allow-watching-on-linux) | Bypass the OS check and let Linux users in. |
 | <img src="site-icons/youtube.com.png" width="16" height="16" alt=""> | [YouTube: Simple zoom and pan](sites/www.youtube.com/zoom-pan.user.js) | [doc](sites/www.youtube.com/zoom-pan.md) | [GF](https://greasyfork.org/scripts/596511-youtube-simple-zoom-and-pan) | Zoom and pan the video with the mouse, trackpad or keyboard. Drag a box and zoom to that region. Zoom Shorts to full width. |
 
-### SourceMonkey scripts
+### Developer tools
 
-Several of my scripts are published in the
-[SourceMonkey](https://github.com/jshute96/SourceMonkey) repo instead.  
-There are two collections of example scripts:
-
-- [**Scripts that run on example.com**](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/README.md#examples-that-run-on-examplecom),
-  showing various userscript and manager features.
-- [**Demo pages and scripts for each `GM` API and header**](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/README.md#userscript-api-and-header-demos).
-
-These scripts are useful on Greasy Fork and for page debugging:
-
-<!-- update_readme.py manifest=https://github.com/jshute96/SourceMonkey/blob/main/userscripts/script_manifest.json category=greasyfork,debugging -->
+<!-- update_readme.py category=developer -->
 | Site | Script | Doc | GF | Description |
 | :---: | --- | --- | --- | --- |
-| <img src="https://raw.githubusercontent.com/jshute96/SourceMonkey/main/userscripts/site-icons/greasyfork.org_script_versions_new.png" width="16" height="16" alt=""> | [Greasy Fork: Fill post/update/import forms from URL parameters](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/prefill-forms-from-hash.user.js) | [doc](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/prefill-forms-from-hash.md) |  | Fills Greasy Fork's new script, new version, and import script forms from URL parameters, so they can be opened pre-filled. |
-| <img src="https://raw.githubusercontent.com/jshute96/SourceMonkey/main/userscripts/site-icons/greasyfork.org.png" width="16" height="16" alt=""> | [Greasy Fork: Show SourceMonkey's userscript test results](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/show-test-results.user.js) | [doc](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/show-test-results.md) |  | On Greasy Fork script pages, for scripts that have been tested with SourceMonkey, show the test results |
-|  | [Navigate without clicking (test helper)](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/debugging/no-click-nav.user.js) | [doc](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/debugging/no-click-nav.md) |  | Hovering a link 2s follows it, hovering Back goes back; Alt-C (hovered link), Alt-B (back) and Alt-L (asks for a URL) navigate after 3s |
+|  | [Any site: Navigate without clicking (test helper)](sites/any/no-click-nav.user.js) | [doc](sites/any/no-click-nav.md) |  | Follow a link, go back or open a URL by hovering or with a delayed key, without clicking the page. For testing extension popups that close on a click. |
+| <img src="site-icons/chrome-logo.png" width="16" height="16" alt=""> | [Chrome: Better JSON viewer](sites/any/chrome-json-viewer.user.js) | [doc](sites/any/chrome-json-viewer.md) | [GF](https://greasyfork.org/scripts/601162-chrome-better-json-viewer) | Replace Chrome's JSON viewer with one that pretty-prints by default, and has syntax highlighting. |
+| <img src="site-icons/github.com.png" width="16" height="16" alt=""> | [GitHub: Link to github.io pages](sites/github.com/github-pages-link.user.js) | [doc](sites/github.com/github-pages-link.md) | [GF](https://greasyfork.org/scripts/602798-github-link-to-github-io-pages) | Adds a github.io button next to Raw on file pages, opening the file on the repo's GitHub Pages site. Shown only when the site has that file. |
+| <img src="site-icons/github.com.png" width="16" height="16" alt=""> | [GitHub: Show line counts for each commit](sites/github.com/commit-list-line-counts.user.js) | [doc](sites/github.com/commit-list-line-counts.md) | [GF](https://greasyfork.org/scripts/601164-github-show-line-counts-for-each-commit) | Shows lines added and removed for each commit, in commit history, pull request, and issue pages. Merge commits are grayed out. |
+| <img src="site-icons/github.com.png" width="16" height="16" alt=""> | [GitHub: View HTML files inline](sites/github.com/html-file-preview.user.js) | [doc](sites/github.com/html-file-preview.md) | [GF](https://greasyfork.org/scripts/601165-github-view-html-files-inline) | Adds a Preview view to .html files, next to Code and Blame, just like Markdown files have. The HTML is sandboxed and doesn't run scripts. |
+|  | [go-grip: Add path box and Up button](sites/go-grip/directory-nav.user.js) | [doc](sites/go-grip/directory-nav.md) |  | Add a bar with an editable path and an Up button to the go-grip markdown preview's pages and directory listings, and list directories before files. |
+|  | [go-grip: Add toggle to pause auto-reload](sites/go-grip/auto-reload-toggle.user.js) | [doc](sites/go-grip/auto-reload-toggle.md) |  | Add a button to the go-grip markdown preview to pause auto-reload while you read, and skip reloads when this page's file didn't change. |
+| <img src="site-icons/developers.google.com.png" width="16" height="16" alt=""> | [Google APIs Explorer: Save / copy / fullscreen buttons for JSON response](sites/developers.google.com/api-explorer-response-controls.user.js) | [doc](sites/developers.google.com/api-explorer-response-controls.md) | [GF](https://greasyfork.org/scripts/601163-google-apis-explorer-save-copy-fullscreen-buttons-for-json-response) | The API explorer shows a huge JSON response in a tiny box. This makes it easier to see, search or get the content. |
+
+### Greasy Fork (from SourceMonkey)
+
+These scripts are kept in the
+[SourceMonkey](https://github.com/jshute96/SourceMonkey) repo:
+
+<!-- update_readme.py manifest=https://github.com/jshute96/SourceMonkey/blob/main/userscripts/script_manifest.json category=greasyfork -->
+| Site | Script | Doc | GF | Description |
+| :---: | --- | --- | --- | --- |
+| <img src="https://raw.githubusercontent.com/jshute96/SourceMonkey/main/userscripts/site-icons/greasyfork.org_script_versions_new.png" width="16" height="16" alt=""> | [Greasy Fork: Fill post/update/import forms from URL parameters](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/prefill-forms-from-hash.user.js) | [doc](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/prefill-forms-from-hash.md) | [GF](https://greasyfork.org/scripts/610782-greasy-fork-fill-post-update-import-forms-from-url-parameters) | Fills Greasy Fork's new script, new version, and import script forms from URL parameters, so scripts can open them pre-filled. |
+| <img src="https://raw.githubusercontent.com/jshute96/SourceMonkey/main/userscripts/site-icons/greasyfork.org.png" width="16" height="16" alt=""> | [Greasy Fork: Show SourceMonkey's userscript test results](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/show-test-results.user.js) | [doc](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/show-test-results.md) | [GF](https://greasyfork.org/scripts/610781-greasy-fork-show-sourcemonkey-s-userscript-test-results) | On Greasy Fork pages, for scripts that have been tested with SourceMonkey, show the test results |
 
 ### Bike sites
 

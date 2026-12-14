@@ -26,6 +26,7 @@
     },
     {
       "path": "sites/any/chrome-json-viewer.user.js",
+      "category": "developer",
       "site_icons": [
         "site-icons/chrome-logo.png"
       ],
@@ -34,6 +35,10 @@
         "id": 601162,
         "url": "https://greasyfork.org/scripts/601162-chrome-better-json-viewer"
       }
+    },
+    {
+      "path": "sites/any/no-click-nav.user.js",
+      "category": "developer"
     },
     {
       "path": "sites/calendar.google.com/highlight-local-rooms.user.js",
@@ -84,6 +89,7 @@
     },
     {
       "path": "sites/developers.google.com/api-explorer-response-controls.user.js",
+      "category": "developer",
       "site_icons": [
         "site-icons/developers.google.com.png"
       ],
@@ -114,6 +120,7 @@
     },
     {
       "path": "sites/github.com/commit-list-line-counts.user.js",
+      "category": "developer",
       "site_icons": [
         "site-icons/github.com.png"
       ],
@@ -124,6 +131,7 @@
     },
     {
       "path": "sites/github.com/html-file-preview.user.js",
+      "category": "developer",
       "site_icons": [
         "site-icons/github.com.png"
       ],
@@ -134,6 +142,7 @@
     },
     {
       "path": "sites/github.com/github-pages-link.user.js",
+      "category": "developer",
       "site_icons": [
         "site-icons/github.com.png"
       ],
@@ -143,10 +152,12 @@
       }
     },
     {
-      "path": "sites/go-grip/auto-reload-toggle.user.js"
+      "path": "sites/go-grip/auto-reload-toggle.user.js",
+      "category": "developer"
     },
     {
-      "path": "sites/go-grip/directory-nav.user.js"
+      "path": "sites/go-grip/directory-nav.user.js",
+      "category": "developer"
     },
     {
       "path": "sites/instagram.com/fullscreen-and-keyboard.user.js",
