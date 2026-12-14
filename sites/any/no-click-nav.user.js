@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Any site: Navigate without clicking (test helper)
 // @namespace    https://github.com/jshute96/userscripts
-// @version      1.5.0
+// @version      1.5.1
 // @description  Follow a link, go back or open a URL by hovering or with a delayed key, without clicking the page. For testing extension popups that close on a click.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -13,6 +13,10 @@
 // ==/UserScript==
 
 (function () {
+  // A page restored from the back/forward cache keeps an earlier run's
+  // label and listeners, so starting the script again there does nothing.
+  if (document.querySelector('sm-no-click-nav')) return;
+
   // The label lives in a shadow root under a custom element, so page CSS
   // (div rules, inherited fonts, root font-size) can't restyle it.
   const host = document.createElement('sm-no-click-nav');
@@ -38,12 +42,22 @@
   const back = shadow.getElementById('back');
 
   // Chrome's per-site zoom (Ctrl +/-) scales CSS pixels, so cancel it out.
-  // Pages can't read the zoom level directly; outerWidth/innerWidth
-  // approximates it, snapped to Chrome's preset levels.
+  // Pages can't read the zoom level directly. devicePixelRatio is the
+  // screen's scale times the zoom, so each preset zoom level that gives a
+  // common screen scale is a candidate. Of those, take the one closest to
+  // outerWidth/innerWidth. That ratio alone is too high when DevTools or a
+  // side panel is docked beside the page, but still picks the right
+  // candidate.
   const ZOOM_LEVELS = [0.25, 0.33, 0.5, 0.67, 0.75, 0.8, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, 5];
+  const SCREEN_SCALES = [1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 3];
+  const closest = (list, x) => list.reduce((a, b) => (Math.abs(b - x) < Math.abs(a - x) ? b : a));
   const unzoom = () => {
     const ratio = outerWidth / innerWidth;
-    const zoom = ZOOM_LEVELS.reduce((a, b) => (Math.abs(b - ratio) < Math.abs(a - ratio) ? b : a));
+    const candidates = ZOOM_LEVELS.filter((z) => {
+      const scale = devicePixelRatio / z;
+      return Math.abs(closest(SCREEN_SCALES, scale) - scale) < 0.02;
+    });
+    const zoom = closest(candidates.length ? candidates : ZOOM_LEVELS, ratio);
     bar.style.zoom = String(1 / zoom);
   };
   unzoom();
@@ -114,15 +128,16 @@
 
   document.addEventListener('keydown', (e) => {
     if (!e.altKey || e.ctrlKey || e.metaKey) return;
-    const key = e.key.toLowerCase();
-    if (key === 'c' && hovered) {
+    // e.code, since on macOS Option-C gives e.key 'ç'.
+    const key = e.code;
+    if (key === 'KeyC' && hovered) {
       e.preventDefault();
       const href = hovered.href;
       later(KEY_DELAY_S, `Following ${href}`, () => { location.href = href; });
-    } else if (key === 'b') {
+    } else if (key === 'KeyB') {
       e.preventDefault();
       later(KEY_DELAY_S, 'Going back', () => history.back());
-    } else if (key === 'l') {
+    } else if (key === 'KeyL') {
       e.preventDefault();
       const url = prompt(`URL to open in ${KEY_DELAY_S}s:`, hovered?.href ?? location.href);
       if (url?.trim()) {

@@ -46,8 +46,14 @@ controls, and shows a countdown while a navigation is pending.
   shadow root, so page CSS can't restyle it.
   - It sits on the right, clear of Chrome's link-URL bubble at the
     bottom left.
-  - It sets CSS `zoom` to undo Chrome's per-site zoom, estimated from
-    `outerWidth / innerWidth`.
+  - It sets CSS `zoom` to undo Chrome's per-site zoom. The zoom is the
+    preset level closest to `outerWidth / innerWidth` that, divided into
+    `devicePixelRatio`, gives a common screen scale. The width ratio
+    alone is too high when DevTools is docked beside the page.
+- Starting it on a page where it's already running (such as one
+  restored from the back/forward cache) does nothing.
+- Keys are matched by `e.code` (`KeyC`), since on macOS Option-C gives
+  `e.key` `ç`.
 - One countdown runs at a time, on `setInterval`; starting one replaces
   the last.
   - A hover countdown is cancelled by moving off its target; a key's
