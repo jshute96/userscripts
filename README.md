@@ -10,9 +10,27 @@ Some of my scripts are generally useful and are
 [published on Greasy Fork here](https://greasyfork.org/en/users/1604620-jeff-shute).
 Some are just my personal tweaks or preferred defaults that probably don't make sense for others.
 
-My scripts here were mainly developed using Claude Code.  I'm working on an optimized setup for agentic development for userscripts.  See below.
+My modest ambition: *Fix the internet.*  Every broken or annoying website I use, I can fix.  Every time I wish a site had some missing feature, I can add it.  Claude Code and [SourceMonkey](https://github.com/jshute96/SourceMonkey) make this easy now.
 
-My modest ambition: **Fix the internet.**  Every broken or annoying website I use, I can fix it.  Every time I wish a site had some missing feature, I can add it.  Claude Code makes this possible now, with the right tools and workflow around it.
+## How I build userscripts
+
+I build these scripts with Claude Code and
+[SourceMonkey](https://github.com/jshute96/SourceMonkey), my userscript
+manager, which includes several
+[tools for agentic userscript development](https://github.com/jshute96/SourceMonkey#agentic-userscript-development):
+
+- I describe the change I want to Claude.
+  - I usually start by using [SeeWhatISee](https://github.com/jshute96/SeeWhatISee) (a Chrome extension) to send marked-up screenshots from my live Chrome browser to Claude, describing the change I want.
+- Claude writes the script, runs it on the live page in a test browser
+  with SourceMonkey's `sm-dev` tool, and debugs it until it works.
+- SourceMonkey loads the scripts from local disk, so I reload the page
+  and try the new script.
+- For any refinement or later changes, I just tell Claude what to change.
+
+To replicate this setup, see SourceMonkey's
+[Agentic development](https://github.com/jshute96/SourceMonkey/blob/main/docs/user-guide/agentic-development.md)
+guide. [Development setup and workflow](#development-setup-and-workflow)
+below covers what's specific to this repo.
 
 ## My userscripts
 
@@ -20,7 +38,7 @@ My modest ambition: **Fix the internet.**  Every broken or annoying website I us
 
 - [Miscellaneous](#miscellaneous): various sites.
 - [Developer tools](#developer-tools): GitHub, API sites, JSON, Markdown, and other developer tools.
-- [Greasy Fork](#greasy-fork-from-sourcemonkey): Show script test results, and other helpers (in the [SourceMonkey](https://github.com/jshute96/SourceMonkey) repo).
+- [Greasy Fork](#greasy-fork-from-sourcemonkey): show script test results, and other helpers (in the [SourceMonkey](https://github.com/jshute96/SourceMonkey) repo).
 - [Bike sites](#bike-sites): Strava, Trailforks, Garmin Connect, and Pinkbike.
 - [Keyboard comment navigation](#keyboard-comment-navigation):
   hotkeys for reading comments on news and forum sites.
@@ -31,7 +49,7 @@ My modest ambition: **Fix the internet.**  Every broken or annoying website I us
     showing various userscript and manager features.
   - [Demo pages and scripts for each `GM` API and header](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/README.md#userscript-api-and-header-demos).
 
-All scripts have a `doc`, describing what it does and how it works in more detail.
+Each script has a `doc`, describing what it does and how it works in more detail.
 <br>
 Scripts published on Greasy Fork have a `GF` link.
 
@@ -106,7 +124,7 @@ These scripts are kept in the
 
 ### Keyboard comment navigation
 
-These scripts are all adding keyboard navigation in comments or forum pages,
+These scripts all add keyboard navigation on comment or forum pages,
 using the same hotkeys.
 
 <!-- update_readme.py category=keyboard-comments -->
@@ -140,6 +158,15 @@ published on Greasy Fork.
 
 ## Development setup and workflow
 
+[SourceMonkey](https://github.com/jshute96/SourceMonkey)'s docs cover the general setup:
+[Local development](https://github.com/jshute96/SourceMonkey/blob/main/docs/user-guide/local-development.md)
+(loading scripts from a checkout),
+[Agentic development](https://github.com/jshute96/SourceMonkey/blob/main/docs/user-guide/agentic-development.md)
+(the skills and workflow with Claude Code),
+[Testing with sm-dev](https://github.com/jshute96/SourceMonkey/blob/main/docs/user-guide/sm-dev.md)
+and [Writing tests](https://github.com/jshute96/SourceMonkey/blob/main/docs/user-guide/writing-tests.md).
+This section covers what's specific to this repo.
+
 ### Code structure
 
 Scripts are organized by site under `sites/`:
@@ -148,214 +175,86 @@ Scripts are organized by site under `sites/`:
 - `sites/<site>/<name>.spec.js` - (sometimes) a test
 - `sites/<site>/screenshots/` - (sometimes) before/after screenshots shown in the documentation
 
-Screenshots are referenced in a script's docs when a picture explains the change
-better than prose does.
+[CLAUDE.md](CLAUDE.md) has the conventions Claude follows in this repo.
 
-### My typical workflow
+### Development skills
 
-This is what building a new userscript usually looks like.
-The referenced tools are described below.
+The general skills for building, testing, installing and publishing
+userscripts come from the SourceMonkey repo, linked into this repo's skills
+directory:
 
-1. Open Claude Code CLI in this directory, and start `/see-what-i-see-watch` so
-   Claude watches for new screenshots from the SeeWhatISee Chrome extension.
-2. Open the web page I want to fix, and click the SeeWhatISee extension icon to
-   take a screenshot.
-3. Annotate the screenshot with the drawing tools — boxes or arrows highlighting
-   the part I want to change.
-4. Enable the "Save HTML" checkbox so it also saves the live page's DOM.
-5. Write a prompt explaining what I want the userscript to change, and click
-   Capture to send it to Claude.
+- [SourceMonkey-dev](https://github.com/jshute96/SourceMonkey/tree/main/skills/SourceMonkey-dev): running, debugging and testing a script with `sm-dev` and the test harness.
+- [SourceMonkey-userscripts](https://github.com/jshute96/SourceMonkey/tree/main/skills/SourceMonkey-userscripts): tips for building scripts, and fixing things sites do that break scripts.
+- [install-in-SourceMonkey](https://github.com/jshute96/SourceMonkey/tree/main/skills/install-in-SourceMonkey): installing and refreshing scripts in SourceMonkey.
+- [userscript-collections](https://github.com/jshute96/SourceMonkey/tree/main/skills/userscript-collections): this repo's layout, with the manifest, docs, and generated README tables and site icons.
+- [publish-on-GreasyFork](https://github.com/jshute96/SourceMonkey/tree/main/skills/publish-on-GreasyFork): publishing and updating scripts on Greasy Fork.
 
-Claude then does the rest on its own:
-
-- Reads the screenshot, HTML, and prompt, and starts building a userscript,
-  following the file layout, documentation, and testing patterns described in
-  [CLAUDE.md](CLAUDE.md) and this repo's skills.
-- Tests the userscript against the static HTML snapshot, in a real browser via
-  Playwright, with SourceMonkey's own injection and `GM_*` APIs behind it — and
-  optionally against the live page (which may require me to log in once in the
-  Playwright browser).
-- Optionally writes a test verifying the userscript against the snapshot and/or
-  the live page.
-- Documents the userscript: what it was trying to do, what the page looked like
-  before and after, what it found in the DOM, and any interesting details of how
-  it got there.  The documentation and tests make the script easily fixable later,
-  if the site changes.
-- Registers the userscript in SourceMonkey (or Tampermonkey) and tells me it's
-  ready to try.
-
-Then I reload the page and it picks up the new userscript.
-
-To refine or fix anything, now or later: I send more annotated screenshots and
-instructions, or just ask in Claude directly.  Claude updates the code, tests
-the new behavior, and updates the documentation; I reload and try the site again.
-
-The general workflow and tips now ship with SourceMonkey as skills (below). Eventually I'd like to extract the rest of `CLAUDE.md` and these skills into a packaged template that's easy to clone when starting a new userscript repo.
-
-### Claude Code
-
-I do most userscript development in Claude Code CLI, with code in GitHub.
-This works quite well.
-
-I have instructions in [CLAUDE.md](CLAUDE.md) and some skills mentioned below to drive this workflow.
-
-Other coding agents should also work.  I have done some userscript development in [Antigravity](https://antigravity.google/) using this workflow.
-
-### Userscript reference skills
-
-[Wookstar plugins](https://github.com/henkisdabro/wookstar-claude-plugins) have a good skill with reference material and tips for userscript development.
-The skill is called [Tampermonkey](https://github.com/henkisdabro/wookstar-claude-plugins/tree/main/plugins/tampermonkey) but it's actually about userscripts generally, and isn't specific to Tampermonkey.
-
-Install in Claude:
+[Wookstar plugins](https://github.com/henkisdabro/wookstar-claude-plugins) has a good reference skill for userscripts in general. It's called [Tampermonkey](https://github.com/henkisdabro/wookstar-claude-plugins/tree/main/plugins/tampermonkey), but isn't specific to Tampermonkey:
 ```
 /plugin marketplace add henkisdabro/wookstar-claude-plugins
 /plugin install tampermonkey@wookstar-claude-plugins
 ```
 
-### Skills for writing scripts and managing them
+### Skills for recurring userscript patterns
 
-I have skills for the general workflow of building userscripts, for interacting with userscript managers (currently SourceMonkey or Tampermonkey), for workflows like installing or updating scripts, and for keeping a repo of scripts organized and publishing them. These live in the SourceMonkey repo, linked into this one's skills directory:
+Skills can be used to automate building similar userscript features applied across multiple sites.
 
-- [SourceMonkey-userscripts](https://github.com/jshute96/SourceMonkey/tree/main/skills/SourceMonkey-userscripts): the workflow for building a script, and tips for things sites do that break scripts (single-page apps, React, CSP-sandboxed pages, hashed class names, and more).
-- [SourceMonkey-dev](https://github.com/jshute96/SourceMonkey/tree/main/skills/SourceMonkey-dev): running, debugging and testing a script with SourceMonkey's `sm-dev` tool and test harness (see [Test harness](#test-harness)).
-- [install-in-SourceMonkey](https://github.com/jshute96/SourceMonkey/tree/main/skills/install-in-SourceMonkey): installing and refreshing scripts in SourceMonkey.
-- [install-in-Tampermonkey](https://github.com/jshute96/SourceMonkey/tree/main/skills/install-in-Tampermonkey): automates the copy-paste flow, putting the script on the clipboard and opening Tampermonkey's script page ready to paste.
-- [userscript-collections](https://github.com/jshute96/SourceMonkey/tree/main/skills/userscript-collections): this repo's layout, with a manifest, a doc per script, and the generated README tables and site icons.
-- [publish-on-GreasyFork](https://github.com/jshute96/SourceMonkey/tree/main/skills/publish-on-GreasyFork): publishing and updating scripts on Greasy Fork, through forms prefilled by a [userscript](https://github.com/jshute96/SourceMonkey/blob/main/userscripts/greasyfork/prefill-forms-from-hash.md).
+Some examples:
 
-### Skills for repeated patterns
+- My [add-comment-navigation-script](.claude/skills/add-comment-navigation-script/SKILL.md) skill describes common patterns and keyboard shortcuts used in all my [Keyboard comment navigation](#keyboard-comment-navigation) scripts. With this, I can quickly build similar scripts for other sites.
+- The [config-settings](https://github.com/jshute96/SourceMonkey/blob/main/skills/SourceMonkey-userscripts/references/config-settings.md) reference in SourceMonkey-userscripts describes adding user-configurable settings to an existing script, stored in the userscript manager's storage and edited from the script's context menu.
+- The same could apply for other common patterns: adding dark mode, clearing popups, etc.
 
-Skills can be used to automate building similar userscript features applied across multiple pages.
+### Tests
 
-For example, I wrote a script to add keyboard navigation on one forum site, and then decided I wanted the same keyboard navigation on many other sites.  The [add-comment-navigation-script](.claude/skills/add-comment-navigation-script/SKILL.md) skill describes my desired keyboard actions, and some patterns I found were required for this on different sites.  Now looking at any other forum site, I can ask for a userscript to add my keyboard navigation features, and Claude can usually one-shot a working script from a one-line prompt.
+Specs live next to each script (`sites/<site>/<name>.spec.js`) and run
+with Playwright, using SourceMonkey's test harness.
 
-Another example is the [config-settings](https://github.com/jshute96/SourceMonkey/blob/main/skills/SourceMonkey-userscripts/references/config-settings.md) reference in SourceMonkey-userscripts, which adds a user-configurable setting to an existing script, stored in the userscript manager's storage and edited from the script's context menu.
+- Specs for pages that need no login run in a hidden temporary browser.
+- Specs for sites that need a login use a test browser with a persistent
+  profile, where I log in to those sites once. `scripts/open-browser.sh`
+  starts it (with CDP, the Chrome DevTools Protocol, on port 9233), and
+  specs start it themselves if it isn't running.
+  Playwright doesn't launch this browser itself, because Google's sign-in
+  blocks browsers with Playwright's automation flags.
+  See [CLAUDE.md](CLAUDE.md)'s "Testing" section.
 
-The same could apply for other common patterns: adding dark mode, clearing popups, etc.
-
-### SeeWhatISee - Chrome extension screenshot tool
-
-[SeeWhatISee](https://github.com/jshute96/SeeWhatISee) is a Chrome extension that can capture screenshots and HTML (live page DOM).  The bundled Claude skills can watch for new screenshots and then automatically load and process them.
-
-I use this to capture and annotate web pages, add directions on what I want to change, and then send it to Claude, to create or update the userscript code.
-
-Install the [extension from the Chrome web store](https://chromewebstore.google.com/detail/seewhatisee/mdfeigicgahogllcdiibkeidfllhddae).
-Install the Claude skills with
-```
-/plugin marketplace add jshute96/SeeWhatISee-claude
-/plugin install see-what-i-see@see-what-i-see-marketplace
-```
-
-### SourceMonkey - My userscript manager
-
-I tried various other userscript managers, but didn't find one that supported this workflow with external dev tools and Claude Code as smoothly as I wanted.
-
-So I've been experimenting with building my own, optimized for this development workflow: [SourceMonkey](https://github.com/jshute96/SourceMonkey).
-
-In SourceMonkey, the userscript manager's job is read-only script hosting, injection into web pages,
-and other script management and debugging.  The userscript manager inside Chrome *is not an editing or development environment*.
-Scripts under development live on local disk, and are developed using standard coding tools.
-Then SourceMonkey picks up new or updated scripts automatically.
-
-Scripts can also be installed from standard web sources, and the exact same script content works as a local script or web-installed script.  For local development, `@require`d helper libraries can also load locally rather than from the deployed web version.
-
-This makes it easy to work locally (in Claude Code or other dev tools), manage code in GitHub, upload and download released versions of scripts, and diff across versions.
-
-SourceMonkey is still experimental and under development.
-There's no published extension yet, so it has to be built from source.
-
-### Tampermonkey - Alternate userscript manager
-
-My workflow also works with Tampermonkey, with a bit more friction pasting new scripts into Tampermonkey and managing updates.
-
-One useful shortcut during development: create a stub script whose body is just a `@require` pointing at the local file, so each run picks up the newest version without re-pasting.  My [install-in-Tampermonkey](https://github.com/jshute96/SourceMonkey/tree/main/skills/install-in-Tampermonkey) skill can do this transformation automatically.
-
-### Test harness
-
-Tests live next to each script (`sites/<site>/<name>.spec.js`) and
-run via Playwright against a manually-launched Chromium.
-
-The userscript manager's half of the picture comes from SourceMonkey,
-installed as a dev dependency: a script is prepared with the
-extension's own install pipeline and injected behind its real prelude
-and `GM_*` runtime, so `@match`, `@grant`, `@require` and the `GM_*`
-APIs all behave in a test as they do installed. The same package
-provides `sm-dev`, a command-line loop for developing a script against
-a live page without writing a spec.
-
-Tests can run against live web pages to make sure the script still works as intended, and so fixing the script after the site changes can be automated.
-
-Some sites require login to get to the pages where the script is active.
-These can run by getting the user to log in to the site in the Chromium test browser (and the logins will persist there).
-
-In some cases, to avoid login or other live-site issues, tests are written against static snapshots of the target page.
-
-During development, Claude can also explore sites and test scripts interactively
-using `sm-dev`, plus raw CDP (Chrome DevTools Protocol) for the few things
-`sm-dev` has no command for, like resizing the window. The
-[SourceMonkey-dev](https://github.com/jshute96/SourceMonkey/tree/main/skills/SourceMonkey-dev)
-skill, from the SourceMonkey repo, teaches Claude how to use both, and how to
-turn what it checked by hand into a spec.
-
-One-time setup:
+#### One-time setup
 
 ```
 pnpm install
 pnpm exec playwright install chromium
 
-# Only for sites that need a login: the test browser (see below).
+# Only for sites that need a login: the test browser.
 scripts/open-browser.sh &
 pnpm sm-dev --existing-browser manager install   # load SourceMonkey into it, once
 ```
 
-`sourcemonkey` is a dev dependency, taken from a sibling SourceMonkey
-checkout while both are being developed (`package.json` names the
-directory; point it at whichever checkout has the harness). Two things
-about that, in `package.json` and `pnpm-workspace.yaml`:
-
-- `dependenciesMeta.sourcemonkey.injected` copies it into this
-  project's store rather than symlinking the checkout, so its
-  Playwright is this project's one. Without it two copies load and
-  Playwright refuses to start.
-- `allowBuilds` lets it run its own build on install, which produces
-  the `lib/` the harness lives in.
-
-To run tests:
+#### Running tests
 
 ```
-# Specs that need a login use the test browser, with a persistent
-# session. They start it when it isn't running; log in to the sites
-# they need there, once. To open it yourself:
-scripts/open-browser.sh
-
-pnpm test                                                       # all tests
-pnpm exec playwright test sites/feedly.com                      # one site's tests
-pnpm exec playwright test sites/feedly.com/sort-filter-presets.spec.js  # one file
-pnpm exec playwright test -g "Newest preset"                    # by test name
+pnpm test                                                 # all tests
+pnpm test:temp                                            # all tests, each in a temporary browser
+pnpm exec playwright test sites/feedly.com                # one site's tests
+pnpm exec playwright test -g "Newest preset"              # by test name
 ```
 
-To drive a script without writing a spec. `sm-dev` launches a
-throwaway browser of its own, with SourceMonkey loaded;
-`--existing-browser` uses the test browser instead, for a site that
-needs a login:
+#### Getting code from a SourceMonkey checkout (this is unusual)
 
-```
-pnpm sm-dev start sites/news.ycombinator.com/keyboard-comment-navigation.user.js https://news.ycombinator.com/item?id=1 --watch --detach
-pnpm sm-dev probe '.comtr'             # which selectors match
-pnpm sm-dev key j                      # next comment
-pnpm sm-dev stop
-pnpm sm-dev --existing-browser start sites/feedly.com/sort-filter-presets.user.js --watch --detach   # a site with a login
-pnpm sm-dev -i start sites/news.ycombinator.com/keyboard-comment-navigation.user.js https://news.ycombinator.com/item?id=1 --watch   # or: a prompt to type commands at
-pnpm sm-dev validate sites
-pnpm sm-dev --help
-```
+The normal way to get SourceMonkey's test tools is the published package
+(`pnpm add -D sourcemonkey`). See SourceMonkey's
+[Writing tests](https://github.com/jshute96/SourceMonkey/blob/main/docs/user-guide/writing-tests.md).
 
-A spec that needs the browser launches it if it isn't already running on CDP (Chrome DevTools Protocol) port 9233; later runs reuse it.
-Specs that need no login run in a throwaway hidden browser of their own, so they don't need it. `pnpm test:temp` runs every spec that way.
+Here, `sourcemonkey` is instead a direct dependency on a sibling
+SourceMonkey checkout (`file:../SourceMonkey` in `package.json`), so
+changes there can be tested here before they're published. Two settings
+make that work:
 
-See [CLAUDE.md](CLAUDE.md)'s "Testing" section for why we don't let Playwright
-launch the browser itself and what a spec has to work with, and
-[test/fixtures.js](test/fixtures.js) for the shared fixtures.
+- `dependenciesMeta.sourcemonkey.injected` (in `package.json`) copies it
+  into this project's store rather than symlinking the checkout. Without
+  it, two copies of Playwright load and Playwright refuses to start.
+- `allowBuilds` (in `pnpm-workspace.yaml`) lets it run its own build on
+  install, which produces the harness.
 
 ## License
 
