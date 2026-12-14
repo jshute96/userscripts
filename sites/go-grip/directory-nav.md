@@ -27,8 +27,8 @@ add an `@match` line.
 ## Visible changes
 
 - A bar across the top of the page, staying in view as you scroll:
-  `Path:`, a text box with the current path, and **Go** and **Up**
-  buttons.
+  **Up** and **Go** buttons, then `Path:` and a text box with the
+  current path.
   - **Up** is disabled at the top directory.
 - The listing is grouped, with a blank line between groups: `..`
   (except at the top) and directories, then `README.md` in bold, then

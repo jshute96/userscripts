@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         go-grip: Add path box and Up button
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.6
+// @version      0.1.7
 // @description  Add a bar with an editable path and an Up button to the go-grip markdown preview's pages and directory listings, and list directories before files.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -143,7 +143,7 @@
     if (location.pathname !== '/') up.href = parentUrl();
 
     // Enter in the box submits the form; Go and Up are plain links.
-    form.append(label, input, go, up);
+    form.append(up, go, label, input);
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       log('going to', go.href);
