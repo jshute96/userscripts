@@ -103,9 +103,6 @@ what it is, imports this file, and lists what differs there. In short:
   debugging a script in a browser or from a saved page, or before
   writing or running a spec.** `pnpm sm-dev help` is the current
   reference.
-* `tampermonkey` is a public plugin with general guidance on userscript
-  syntax and development. `SourceMonkey-userscripts` says which of its
-  references to read when.
 * `SourceMonkey-friction` records problems with those tools in the
   friction log. See "SourceMonkey friction log" above.
 * `install-in-SourceMonkey` installs and refreshes scripts in

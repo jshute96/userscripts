@@ -2,8 +2,7 @@
   "permissions": {
     "allow": [
       "Bash(google-chrome *)",
-      "Bash(xclip -selection clipboard)",
-      "Skill(tampermonkey:tampermonkey)"
+      "Bash(xclip -selection clipboard)"
     ]
   }
 }

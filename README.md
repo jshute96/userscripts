@@ -189,12 +189,6 @@ directory:
 - [userscript-collections](https://github.com/jshute96/SourceMonkey/tree/main/skills/userscript-collections): this repo's layout, with the manifest, docs, and generated README tables and site icons.
 - [publish-on-GreasyFork](https://github.com/jshute96/SourceMonkey/tree/main/skills/publish-on-GreasyFork): publishing and updating scripts on Greasy Fork.
 
-[Wookstar plugins](https://github.com/henkisdabro/wookstar-claude-plugins) has a good reference skill for userscripts in general. It's called [Tampermonkey](https://github.com/henkisdabro/wookstar-claude-plugins/tree/main/plugins/tampermonkey), but isn't specific to Tampermonkey:
-```
-/plugin marketplace add henkisdabro/wookstar-claude-plugins
-/plugin install tampermonkey@wookstar-claude-plugins
-```
-
 ### Skills for recurring userscript patterns
 
 Skills can be used to automate building similar userscript features applied across multiple sites.
