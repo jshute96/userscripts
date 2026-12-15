@@ -104,6 +104,11 @@ test.describe('URL matching', () => {
     'https://example.com/data.json?raw=1',
     'https://example.com/data.json#key',
     'https://raw.githubusercontent.com/user/repo/refs/heads/main/tsconfig.json',
+    // Code hosts' raw files, which the @excludes for their file views
+    // leave covered.
+    'https://gitlab.com/group/repo/-/raw/main/package.json',
+    'https://bitbucket.org/team/repo/raw/main/package.json',
+    'https://bitbucket.org/team/repo/raw/main/src/config.json',
     'file:///home/user/project/package.json',
   ];
   const MISSES = [
@@ -115,6 +120,12 @@ test.describe('URL matching', () => {
     'https://example.com/search?q=data.json', // .json only in the query
     'https://example.com/page#data.json', // or only in the fragment
   ];
+  // Code hosts' file views: HTML pages, reached by pushState.
+  const EXCLUDED = [
+    'https://github.com/user/repo/blob/main/package.json',
+    'https://gitlab.com/group/repo/-/blob/main/package.json',
+    'https://bitbucket.org/team/repo/src/main/package.json',
+  ];
 
   for (const url of MATCHES) {
     test(`runs on ${url}`, async ({ loadUserscript }) => {
@@ -124,6 +135,11 @@ test.describe('URL matching', () => {
   for (const url of MISSES) {
     test(`skips ${url}`, async ({ loadUserscript }) => {
       await expect(loadUserscript(SCRIPT_PATH, { url })).rejects.toThrow(/No @match or @include covers this URL/);
+    });
+  }
+  for (const url of EXCLUDED) {
+    test(`excludes ${url}`, async ({ loadUserscript }) => {
+      await expect(loadUserscript(SCRIPT_PATH, { url })).rejects.toThrow(/: @exclude /);
     });
   }
 });

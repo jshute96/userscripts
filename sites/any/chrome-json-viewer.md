@@ -72,5 +72,12 @@ A regex `@include` limits the script to URLs whose path ends in `.json`
 (any case, with or without a query or fragment) over `http`, `https` and
 `file`; regex `@include`s ignore case in every manager, and none accepts a
 `/i` flag. On those, it acts on `application/json` and `text/plain`
-documents, and leaves an HTML page alone. It runs isolated
+documents, and leaves an HTML page alone. The script runs isolated
 (`@inject-into content`), since it needs nothing from the page's world.
+
+`@exclude`s skip the file views of GitHub (all of `github.com`), GitLab
+(`gitlab.com/.../-/blob/...`) and Bitbucket (`bitbucket.org/.../src/...`).
+Those pages are HTML, so the script would do nothing there. These sites
+move between pages with `pushState`, though, and when the new URL ends in
+`.json`, SourceMonkey's toolbar icon turns purple to show that a reload
+would run a script. Their raw-file URLs are still covered.

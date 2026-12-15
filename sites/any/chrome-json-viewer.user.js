@@ -1,12 +1,15 @@
 // ==UserScript==
 // @name         Chrome: Better JSON viewer
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.1
+// @version      0.1.2
 // @description  Replace Chrome's JSON viewer with one that pretty-prints by default, and has syntax highlighting.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
 // @icon         https://www.google.com/chrome/static/images/favicons/favicon-96x96.png
 // @include      /^(https?|file):\/\/[^?#]*\.json([?#].*)?$/
+// @exclude      https://github.com/*
+// @exclude      /^https:\/\/gitlab\.com\/[^?#]*\/-\/blob\//
+// @exclude      /^https:\/\/bitbucket\.org\/[^/]+\/[^/]+\/src\//
 // @inject-into  content
 // @noframes
 // ==/UserScript==
