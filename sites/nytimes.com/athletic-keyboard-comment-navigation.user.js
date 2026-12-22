@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         The Athletic: Keyboard comment navigation
 // @namespace    https://github.com/jshute96/userscripts
-// @version      1.1.4
+// @version      1.1.5
 // @description  Adds keyboard shortcuts for moving through the comments on an article — next and previous comment, parent, next thread, and jump to the comments section.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -28,10 +28,14 @@
 
   // The Athletic uses CSS-modules with hashed class suffixes that
   // rotate on every deploy. Match by prefix, never the full class.
+  // The site has two comment renderers and picks one with a feature
+  // flag, so each selector lists the paginated one's markup, then the
+  // older one's. Don't scope these to #comments-section: only article
+  // pages have that id, not Q&As or game discussions.
   const SEL = {
-    comment:       '[class*="Comment_Base"]',
-    reply:         '[class*="Comment_Reply"]',
-    bodyContainer: '[class*="Comment_BodyContainer"]',
+    comment:       '[data-comment-id], [class*="Comment_Base__"]',
+    reply:         '[class*="ReplyBar"], [class*="Comment_Reply__"]',
+    body:          '[class*="Comment_BodyTypography"], [class*="Comment_BodyContainer"]',
     // The "COMMENTS <count>" banner row, most-specific first.
     // #comments-section sits above the banner with a sponsored puzzle
     // tile in between, which is not where `c` should land.
@@ -56,10 +60,10 @@
 
     comments: () => [...document.querySelectorAll(SEL.comment)],
 
-    body: el => el.querySelector(SEL.bodyContainer) || el,
+    body: el => el.querySelector(SEL.body) || el,
 
-    // Threads are one level deep, and flat in the DOM: roots and
-    // replies are siblings in document order rather than nested. So a
+    // Threads are one level deep, and no comment element contains
+    // another: a root and its replies follow in document order. So a
     // reply's parent is the nearest preceding non-reply — tracked in
     // one pass rather than scanned backwards per comment, which would
     // be O(n) inside the library's O(n) sibling scan.

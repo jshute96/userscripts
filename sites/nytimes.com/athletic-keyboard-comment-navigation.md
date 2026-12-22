@@ -42,22 +42,33 @@ Keys work anywhere on the article page.
 The Athletic is the comments UI mounted at NYT under
 `https://www.nytimes.com/athletic/<id>/<year>/<month>/<day>/<slug>`.
 The comments UI is rendered with CSS-module classnames whose suffix
-hashes rotate on every deploy (e.g. `Comment_Base__JMxYy`,
-`Comment_Reply__dGqAP`). We match by prefix with attribute-substring
-selectors: `[class*="Comment_Base"]`, `[class*="Comment_Reply"]`,
-`[class*="Comment_BodyContainer"]`.
+hashes rotate on every deploy (e.g.
+`paginated-comments_ReplyBar__XYSma`). We match by prefix with
+attribute-substring selectors: `[class*="ReplyBar"]`,
+`[class*="Comment_BodyTypography"]`. Comments themselves are matched by
+their `data-comment-id` attribute.
+
+The site has two comment renderers, and picks one with the feature flag
+`community-comments-pagination-enabled`. The markup described here is
+the paginated renderer's. The older one uses `Comment_Base__…` for each
+comment, `Comment_Reply__…` for replies and `Comment_BodyContainer__…`
+for the text, with no `data-comment-id`. Each selector matches both
+forms.
 
 Threads are flat — exactly one level of replies:
 
-- Each comment is rendered as `<div class="Comment_Base__…">`.
-- A reply has both `Comment_Base__…` and `Comment_Reply__…` on the
-  same element.
-- Roots and replies are siblings in the comments DOM (verified by
-  parsing a captured snapshot — no comment appears nested inside
-  another). The thread a reply belongs to is the most recent
-  preceding non-reply comment in document order.
-- The body text lives in a child `[class*="Comment_BodyContainer"]`
-  div. We test that div (not the outer wrapper) for viewport
+- Each comment is rendered as
+  `<div class="paginated-comments_Comment__…" data-comment-id="<uuid>">`.
+- A reply also has `paginated-comments_ReplyBar__…` on the same
+  element.
+- Each thread has its own wrapper `div`, holding the root and then its
+  replies, each in further unnamed wrappers. No comment element is
+  nested inside another (verified by parsing a captured snapshot). The
+  thread a reply belongs to is the most recent preceding non-reply
+  comment in document order.
+- The body text lives in a descendant
+  `[class*="Comment_BodyTypography"]` paragraph. We test that paragraph
+  (not the outer wrapper) for viewport
   intersection — the wrapper includes the avatar row, like / reply
   bar, etc., and can stay barely-intersected with the viewport
   after we've visually scrolled into the next comment.
@@ -71,7 +82,7 @@ Threads are flat — exactly one level of replies:
   with `#comments-section` as a fallback if the banner class is
   ever renamed.
 - The Athletic doesn't render any of the comments markup
-  (`#comments-section`, banner, or any `Comment_Base` elements)
+  (`#comments-section`, banner, or any `data-comment-id` elements)
   until the section scrolls near the viewport. On a fresh article
   load both `c`-anchors above are missing. The article toolbar at
   the top of the page has a `<button aria-label="Open Comments"
@@ -99,9 +110,7 @@ Threads are flat — exactly one level of replies:
   A pending re-anchor is cancelled if the reader moves the viewport
   or presses a nav key while it waits.
 
-Comments don't carry stable per-item ids in the DOM, so log lines
-identify them by index in the flat list (`#3 (reply)`) rather than
-a comment id.
+Log lines identify comments by position in the flat list (`#3`).
 
 The comments are typically lazy-loaded — a "Load more" button at
 the bottom expands the list. The script doesn't need to coordinate
@@ -112,18 +121,19 @@ appended comments are picked up automatically.
 
 The script breaks if any of these change:
 
-1. Each comment element has a class starting with `Comment_Base`
-   (matched as `[class*="Comment_Base"]`).
+1. Each comment element has a `data-comment-id` attribute (older
+   renderer: a `Comment_Base__` class).
 2. Replies are distinguished from roots by an additional class
-   starting with `Comment_Reply`.
-3. Each comment contains a child with a class starting with
-   `Comment_BodyContainer` that holds the comment text.
+   containing `ReplyBar` (older renderer: `Comment_Reply__`).
+3. Each comment contains an element with a class starting with
+   `Comment_BodyTypography` (older renderer: `Comment_BodyContainer`)
+   that holds the comment text.
 4. The `COMMENTS <count>` banner row inside the comments wrapper
    carries a class prefixed `Comments_CommentBanner_`. As a
    fallback if that class is renamed, the wrapper still has
    `id="comments-section"`.
-5. Threads stay flat (one level of replies, roots and replies as
-   document-order siblings). If The Athletic introduces nested
+5. Threads stay flat (one level of replies, each root followed by
+   its replies in document order). If The Athletic introduces nested
    replies, `p` will need to walk up the reply chain instead of
    resolving to the most recent non-reply, and `j`/`k` may
    need a "skip subtree" variant (`h`/`l`).
@@ -158,14 +168,13 @@ script stops working" for the general process):
    the `#comments-section` id have changed; update
    `SEL.sectionTop`.
 3. Press `j`. If it logs `no comments on page`, the
-   `Comment_Base` class prefix has been renamed; re-check the
-   comment markup and update `SEL.comment`.
+   `data-comment-id` attribute has changed; re-check the comment markup and update `SEL.comment`.
 4. Press `p` while on a reply. If it logs `is already a root`,
-   the `Comment_Reply` class prefix has been renamed or moved off
+   the `ReplyBar` class has been renamed or moved off
    the comment element; update `SEL.reply`.
 5. If `j`/`k` feel one comment "off" (current detection seems to
    lag the actual viewport), re-check the
-   `Comment_BodyContainer` class prefix — falling back to the
+   `Comment_BodyTypography` class prefix — falling back to the
    wrapper rect changes the viewport-intersection answer.
 
 ### How we modify the page
@@ -181,12 +190,16 @@ dispatch, the typing guard, and the `?` help overlay come from
 
 What's left in this script is the site config:
 
-* `comments()` — `[class*="Comment_Base"]`. The Athletic uses
-  CSS-modules with hashed suffixes that rotate every deploy, so every
-  selector here is a prefix match.
-* `body()` — `[class*="Comment_BodyContainer"]`.
-* `parentOf()` — threads are one level deep *and flat in the DOM*:
-  roots and replies are siblings in document order rather than nested.
+* `comments()` — `[data-comment-id]`, or `[class*="Comment_Base__"]` in
+  the older renderer. This isn't limited to `#comments-section`, because
+  only article pages have that id.
+* `body()` — `[class*="Comment_BodyTypography"]`, or
+  `[class*="Comment_BodyContainer"]` in the older renderer. The Athletic uses
+  CSS-modules with hashed suffixes that rotate every deploy, so class
+  selectors match only the stable part of the name.
+* `parentOf()` — threads are one level deep, and no comment
+  element contains another: a root and its replies follow in document
+  order.
   So a reply's parent is the nearest preceding non-reply. Tracked in
   one left-to-right pass through `CommentNav.parentMapper` rather than
   scanned backwards per comment, which would be O(n) inside the
