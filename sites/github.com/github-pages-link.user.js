@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub: Link to github.io pages
 // @namespace    https://github.com/jshute96/userscripts
-// @version      1.0.1
+// @version      1.0.2
 // @description  Adds a github.io button next to Raw on file pages, opening the file on the repo's GitHub Pages site. Shown only when the site has that file.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -14,6 +14,15 @@
 // @grant        GM_listValues
 // @connect      github.io
 // ==/UserScript==
+
+// Before showing the github.io button, the script checks that the file
+// exists on the repo's Pages site, so the button never links to a 404 page.
+//
+// The requests don't follow redirects. A Pages site with a custom domain
+// redirects from github.io to that domain, which can be any host. Following
+// it would need `@connect *`, which would let a repo's owner send requests
+// from the browser to any address, local network included. Such sites get
+// no button instead.
 
 (function () {
   'use strict';
@@ -38,7 +47,7 @@
   function request(method, url) {
     return new Promise((resolve, reject) => {
       GM_xmlhttpRequest({
-        method, url, timeout: 15000,
+        method, url, timeout: 15000, redirect: 'manual', anonymous: true,
         onload: resolve,
         onerror: () => reject(new Error(`${method} ${url} failed`)),
         ontimeout: () => reject(new Error(`${method} ${url} timed out`)),
@@ -50,15 +59,29 @@
   // a HEAD request, so a large file isn't downloaded. A 404 can mean the
   // repo has no Pages site ("Site not found") or the site lacks this file
   // ("Page not found"), and only the page's title tells which, so we GET
-  // it to read that. We remember "Site not found", so the repo's other
-  // files send no requests.
+  // it to read that. A redirect means a custom domain, which gets no
+  // button. We remember both "Site not found" and a redirect, so the
+  // repo's other files send no requests.
   async function findOnSite(owner, repo, path) {
     const key = `noSite:${owner}/${repo}`.toLowerCase();
     const noSite = GM_getValue(key);
     if (noSite && Date.now() - noSite < NO_SITE_MS) return null;
     const url = siteUrl(owner, repo, path);
     const head = await request('HEAD', url);
-    if (head.status === 200) return head.finalUrl || url; // a custom domain redirects
+    // A redirect to another host means a custom domain. With `redirect:
+    // 'manual'` the target is in the Location header. A manager without it
+    // (Violentmonkey) follows the redirect, so the final URL shows it.
+    const host = new URL(url).hostname;
+    const isRedirect = head.status >= 300 && head.status < 400;
+    const location = head.responseHeaders?.match(/^location:\s*(.+?)\s*$/im)?.[1];
+    const target = isRedirect ? (location && new URL(location, url).hostname) : new URL(head.finalUrl || url).hostname;
+    if (target !== host) {
+      log(`Pages site for ${owner}/${repo} redirects to a custom domain`);
+      GM_setValue(key, Date.now());
+      return null;
+    }
+    if (isRedirect) return null; // within github.io, such as adding a slash
+    if (head.status === 200) return url;
     if (head.status !== 404) throw new Error(`HEAD ${url}: HTTP ${head.status}`);
     const get = await request('GET', url);
     if (/<title>Site not found/.test(get.responseText)) {
