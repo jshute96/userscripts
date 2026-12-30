@@ -325,6 +325,16 @@
       ]
     },
     {
+      "path": "sites/remotedesktop.google.com/connect-to-this-device.user.js",
+      "site_icons": [
+        "site-icons/remotedesktop.google.com.png"
+      ],
+      "greasyfork": {
+        "id": 613849,
+        "url": "https://greasyfork.org/scripts/613849-chrome-remote-desktop-allow-connecting-to-this-device"
+      }
+    },
+    {
       "path": "sites/strava.com/fix-climb-slider.user.js",
       "category": "bikes",
       "greasyfork": {
@@ -369,7 +379,7 @@
       "category": "bikes",
       "greasyfork": {
         "id": 590975,
-        "url": "https://greasyfork.org/scripts/590975-strava-show-elevation-gain-and-loss-for-each-segment"
+        "url": "https://greasyfork.org/scripts/590975-strava-show-elevation-gain-and-loss-for-segments-and-activities"
       },
       "site_icons": [
         "site-icons/strava.com.png"
