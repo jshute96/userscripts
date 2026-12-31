@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Garmin Connect → Strava: Upload new activities with one click
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.4.10
+// @version      0.4.11
 // @description  Adds an Upload to Strava button to Garmin's toolbar and an Upload from Garmin item to Strava's upload menu. Either sends all new rides you haven't uploaded yet.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -1202,12 +1202,12 @@
   // The gear menu's own container, tagged with a semantic CSS-module
   // prefix. Its items only exist in the DOM while the menu is open.
   const GEAR_CONTAINER_SELECTOR = '[class*="ActivitySettingsMenu_menuContainer"]';
-  const MENU_WRAPPER_SELECTOR = '[class*="Menu_menuItemWrapper"]';
-  const MENU_ITEM_SELECTOR = '[class*="Menu_menuItems"]';
+  const MENU_WRAPPER_SELECTOR = '[class*="ActionMenu_menu"]';
+  const MENU_ITEM_SELECTOR = '[class*="ActionMenuItem_actionMenuItem"]';
   // Garmin's own separators between groups of items ("Set as PR" from
   // "Export File", and again before "Edit"). We copy one rather than
   // draw our own line, so ours matches whatever they look like.
-  const MENU_DIVIDER_SELECTOR = '[class*="Menu_divider"]';
+  const MENU_DIVIDER_SELECTOR = '[class*="ActionMenuDivider_divider"]';
   const ACTIVITY_NAME_SELECTOR = '[class*="ActivityNameIconRow_activityNameIconRow"]';
   const MENU_ITEM_ID = 'jshute-garmin-upload-one-to-strava';
 
@@ -1231,7 +1231,7 @@
     // captured at insert time: the SPA rebuilds this subtree, and a
     // captured node can be detached by the time it's clicked.
     const container = document.querySelector(GEAR_CONTAINER_SELECTOR);
-    const gear = container && container.querySelector('button[class*="Menu_menuBtn"]');
+    const gear = container && container.querySelector(':scope > button');
     if (gear) gear.click();
     console.log(TAG, `gear menu: sending activity ${activity.id} to Strava`);
     setStatus(`Sending ${activity.name} to Strava…`);

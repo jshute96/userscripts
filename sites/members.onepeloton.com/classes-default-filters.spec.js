@@ -110,4 +110,51 @@ test.describe('peloton classes default filters', () => {
     await expect(badge).toBeVisible({ timeout: 15000 });
     await expect(badge).toHaveText('1');
   });
+
+  // A filter's value in the page's address, or null.
+  const param = (page, name) => new URL(page.url()).searchParams.get(name);
+
+  test('Bookmarks opens with the default filters, and Search with those but not bookmarked', async ({ page }) => {
+    await page.goto('https://members.onepeloton.com/classes/strength');
+    await readTabHref(page, 'yoga');
+    await page.locator('[data-test-id="bookmarkLink"]').click();
+    await page.waitForURL(/\/classes\/all.*has_workout=/);
+    expect(param(page, 'is_favorite_ride')).toBe('["true"]');
+    expect(param(page, 'difficulty_level')).toBe('["intermediate","advanced"]');
+
+    await readTabHref(page, 'yoga');
+    await page.locator('[data-test-id="searchLink"]').click();
+    await expect.poll(() => param(page, 'is_favorite_ride')).toBe(null);
+    expect(new URL(page.url()).pathname).toMatch(/^\/classes\/all\/?$/);
+    expect(param(page, 'difficulty_level')).toBe('["intermediate","advanced"]');
+    expect(param(page, 'has_workout')).toBe('["false"]');
+  });
+
+  test('the home page\'s Hiking and All tiles open filtered lists', async ({ page }) => {
+    const tiles = {
+      hiking: page.locator('[data-test-id="fitnessDisciplinePortalCard"]', { hasText: /^Hiking$/ }),
+      all: page.locator('[data-test-id="allFitnessDisciplinesCard"]'),
+    };
+    for (const [slug, tile] of Object.entries(tiles)) {
+      await page.goto('https://members.onepeloton.com/home');
+      await tile.click();
+      await page.waitForURL(new RegExp(`/classes/${slug}/?\\?.*has_workout=`));
+      expect(param(page, 'difficulty_level')).toBe('["intermediate","advanced"]');
+    }
+  });
+
+  test('new defaults replace the old ones in links already on the page', async ({ page, gm }) => {
+    // On the Bookmarks list, whose own filter isn't saved as a default.
+    await page.goto('https://members.onepeloton.com/classes/all?' +
+      new URLSearchParams({ is_favorite_ride: '["true"]', duration: '["1800"]' }));
+    await readTabHref(page, 'yoga');
+    expect(await gm.fireMenu('Peloton filters: set defaults for all class types')).toBe(true);
+    const yogaQuery = async () => Object.fromEntries(new URLSearchParams(
+      (await page.locator(tabSelector('yoga')).first().getAttribute('href')).split('?')[1]));
+    await expect.poll(yogaQuery).toEqual({ duration: '["1800"]' });
+    expect(await gm.fireMenu('Peloton filters: reset all saved defaults')).toBe(true);
+    await expect.poll(yogaQuery).toEqual({
+      difficulty_level: '["intermediate","advanced"]', has_workout: '["false"]',
+    });
+  });
 });

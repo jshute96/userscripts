@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         GitHub: Show line counts for each commit
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.2
+// @version      0.1.3
 // @description  Shows lines added and removed for each commit, in commit history, pull request, and issue pages. Merge commits are grayed out.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -132,6 +132,15 @@
       const m = new URL(shaLink.href).pathname.match(/^(\/[^/]+\/[^/]+)\/commit\/([0-9a-f]{40})$/);
       if (m) rows.push({ row: shaLink.parentElement, repoPath: m[1], sha: m[2], before: shaLink });
     }
+    // The newest issue timeline has one link per commit, with the short
+    // sha in a span inside it. The counts go in the link, before the sha.
+    // The span's class is `commitId__<hash>` signed out, and
+    // `ConversationMentions-module__<hash>_commitId` signed in.
+    for (const shaText of document.querySelectorAll('a[data-hovercard-type="commit"][href*="/commit/"] [class*="commitId"]')) {
+      const link = shaText.closest('a');
+      const m = new URL(link.href).pathname.match(/^(\/[^/]+\/[^/]+)\/commit\/([0-9a-f]{40})$/);
+      if (m) rows.push({ row: link, repoPath: m[1], sha: m[2], before: shaText });
+    }
     return rows;
   }
 
@@ -224,6 +233,8 @@
       display: inline-flex; align-items: center; gap: 4px;
       margin-right: 8px; font-size: 12px; font-weight: 600; white-space: nowrap;
     }
+    /* In the newest issue timeline, right after the commit's title. */
+    a > .${CLASS} { margin-left: 8px; }
     .${CLASS}-add { color: var(--fgColor-success, #1a7f37); }
     .${CLASS}-del { color: var(--fgColor-danger, #d1242f); }
     .${CLASS}-merge, .${CLASS}-merge > * { color: var(--fgColor-muted, #59636e); font-weight: 400; }

@@ -29,17 +29,18 @@ own close control.
 **Pinkbike's own sticky footer** — a Google Ad Manager slot
 (`sticky-footer-pb`) wrapped in markup Pinkbike serves itself:
 
-- `#nfs_footer` — the outer container. Present in the DOM whenever the
-  ad is active. Hidden/shown via CSS (`style` and `class` attributes)
-  rather than being added/removed.
+- `#nfs_footer` — the outer container, in the initial HTML of article
+  pages. It's `position: fixed` and always `display: block` at full
+  opacity, parked below the window at `bottom: -150px` until it's shown.
 - `#sticky-footer-pb-close` — the X inside it. The handler is actually
   an `onclick="nfs_footerClose()"` on the enclosing `#nfs_footer_ad`
   div; the click on the button bubbles up to it.
-- Pinkbike's inline `document.onscroll` shows and hides this unit with
-  jQuery `fadeIn("slow")` / `fadeOut("fast")`, based on where
-  `#blog-head` and `#blog-foot` are relative to the viewport.
-  `nfs_footerClose()` sets a `nfs_footer_hidden` flag that suppresses
-  later fade-ins — but only for the page's own scroll handler.
+- As you scroll, Pinkbike's inline script slides the unit in and out with
+  jQuery: `nfs_footerShow()` animates `bottom` to 0 over 400ms, and
+  `nfs_footerHide()` animates it back to -150px over 200ms.
+- `nfs_footerClose()` hides the unit (`display: none`) and sets
+  `nfs_footer_hidden`. The slide only changes `bottom`, so later scrolling
+  doesn't bring the unit back.
 
 **Underdog Media adhesion unit** — injected at runtime by a
 third-party tag, so none of it is in the initial HTML:
@@ -76,13 +77,10 @@ On `document-idle`, a single table of `{name, container, close}`
 entries — plus an optional `preempt` — drives everything:
 
 0. **Suppress the unit up front where the page lets us.** Pinkbike's
-   own close button runs `nfs_footerClose()`, which hides the footer
-   *and* sets a page-level `nfs_footer_hidden` flag that its scroll
-   handler checks before every `fadeIn`. Calling that function
-   ourselves at startup suppresses the unit for the life of the page:
-   nothing is ever visible, not even for the length of a fade, and the
-   slot stays `display: none`. A target opts in with
-   `preempt: 'nfs_footerClose'`.
+   own close button runs `nfs_footerClose()`, which sets the footer to
+   `display: none`. Calling that function ourselves at startup
+   suppresses the unit for the life of the page: it never slides in. A
+   target opts in with `preempt: 'nfs_footerClose'`.
 
    It is reachable because the page declares it as a top-level
    function in a classic `<script>`, so it lands on `window`, and
@@ -98,8 +96,8 @@ entries — plus an optional `preempt` — drives everything:
    click path for the life of the page — which means watching the ad
    slide in before it's closed, the thing preempting exists to avoid.
    The throw is logged once per unit, not once per retry. Verified: after
-   the call, three synthetic scroll events that would otherwise fade
-   the footer in leave it at `display: none`.
+   the call, the footer stays `display: none` while scrolling through an
+   article.
 
    The one cost is that this fires the site's `pb.analytics`
    `news-sticky-footer-ad-close` event on page load, i.e. it reports a
@@ -121,8 +119,8 @@ entries — plus an optional `preempt` — drives everything:
    declines to click *now* — a cooldown that hasn't expired, a
    `verify()` that found the click didn't stick — schedules its own
    follow-up sweep. Otherwise the retry waits for a mutation that
-   never comes: the fade which undid the click is typically the
-   page's last activity on a static article, and with `@noframes`
+   never comes: an animation that undoes a click can be the page's
+   last activity on a static article, and with `@noframes`
    nothing inside the embedded video counts. The observed symptom was
    an ad sitting open for the life of the page after exactly one
    failed click. `scheduleSweep(delay)` keeps whichever pending sweep
@@ -134,47 +132,30 @@ entries — plus an optional `preempt` — drives everything:
    non-empty `getBoundingClientRect()`. (The udm unit hides itself by
    flipping `visibility` and `opacity`, not `display`.) When a
    container is visible, the script finds its close button *within*
-   that container and clicks it.
-3. **Click when the fade ends, detected rather than waited out.**
-   `fadeIn("slow")` runs for ~600ms, and a click landing part-way
-   through is undone by the remainder of the animation — the ad blinks
-   shut and comes back. Through 1.2.x the script clicked immediately,
-   lost that race, and only recovered on a retry `VERIFY_DELAY_MS`
-   (then 1200ms) later, so the ad sat on screen for well over a
-   second.
+   that container and clicks it. Pinkbike's footer counts as visible
+   even while it's parked below the window, so without the up-front
+   call it would be closed before it slides in.
+3. **Wait for a fade-in to finish before clicking.** A click part-way
+   through a fade can be undone by the rest of the animation. Neither
+   Pinkbike's footer nor any unit that appears at full opacity has to
+   wait. (Pinkbike's footer used jQuery `fadeIn("slow")` until sometime
+   in 2026, and this was written for that.)
 
-   Measured on a live article, `#nfs_footer` during a fade-in:
+   - jQuery holds an inline `opacity` during a fade and removes it at
+     the end. So full computed opacity with no inline `opacity` means
+     the animation is over, and the script clicks.
+   - Until then, it checks again every `POLL_MS` (50ms).
+   - `SETTLE_MS` (120ms at full opacity) covers a unit that keeps an
+     inline `opacity: 1`.
+   - `MAX_SETTLE_WAIT_MS` (1500ms) covers a unit that never reaches full
+     opacity: the script clicks anyway. The wait restarts if a unit
+     fades again after reaching full opacity.
 
-   | t | computed opacity | inline `style` |
-   |---|---|---|
-   | 0–586ms | 0 → 0.998 | `opacity: <n>; display: block;` |
-   | 612ms | 1 | `display: block;` |
-
-   jQuery holds an inline `opacity` for the whole ramp and *removes
-   the property* in its completion step. So **full computed opacity
-   with no inline `opacity` left** is a precise "the animation is
-   over" signal needing no safety margin. The script polls every
-   `POLL_MS` (50ms) while a unit is visible but unsettled, then clicks
-   once. `SETTLE_MS` (120ms at full opacity) is the fallback for a
-   unit that parks at inline `opacity: 1` and never animates, and
-   `MAX_SETTLE_WAIT_MS` (1500ms) clicks anyway rather than watching
-   forever something that never reaches opacity 1. That deadline runs
-   from the start of the current fade, not from when the unit first
-   appeared: a container that goes opaque and then fades again is
-   starting a new animation, and a deadline that kept running would
-   leave the settle gate open for every later click on that appearance.
-
-   Because the click is now aimed at a settled unit, `VERIFY_DELAY_MS`
-   (300ms) and `CLICK_COOLDOWN_MS` (250ms) no longer have to outlast a
-   fade — they only cover a click that genuinely failed. Measured
-   effect on the same ad: close lands at ~630ms instead of ~1170ms,
-   with one click issued instead of two. (Each click also fires the
-   site's `pb.analytics` close event, so single-clicking is the
-   politer outcome too.)
+   `VERIFY_DELAY_MS` (300ms) and `CLICK_COOLDOWN_MS` (250ms) only cover
+   a click that failed, so they don't need to outlast an animation.
 4. **Keep watching after a successful close.** The observer stays
    connected for the life of the page and re-closes a unit that comes
-   back — either because the site re-showed it, or because a click
-   raced a fade. This was the original bug: v1.0.x set a `dismissed`
+   back, because the site re-showed it or an animation undid the click. This was the original bug: v1.0.x set a `dismissed`
    flag on the first apparent success and disconnected, so anything
    that reappeared afterwards stayed on screen for good.
 5. **Give up eventually.** After `MAX_ATTEMPTS` (12) *consecutive*

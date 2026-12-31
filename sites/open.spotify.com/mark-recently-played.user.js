@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Spotify: Mark recently played tracks, from last.fm history
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.1
+// @version      0.1.2
 // @description  Marks tracks in playlists and albums that your last.fm history shows you played in the past week, so you can see where you left off.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -99,9 +99,15 @@
       GM_xmlhttpRequest({
         method: 'GET',
         url,
-        onload: (r) => r.status === 200
-          ? resolve(new DOMParser().parseFromString(r.responseText, 'text/html'))
-          : reject(new Error(`HTTP ${r.status} for ${url}`)),
+        onload: (r) => {
+          if (r.status !== 200) return reject(new Error(`HTTP ${r.status} for ${url}`));
+          const doc = new DOMParser().parseFromString(r.responseText, 'text/html');
+          // last.fm's bot check, which comes in place of the page.
+          if (/^\s*client challenge/i.test(doc.title)) {
+            return reject(new Error('last.fm is asking for a browser check; open last.fm in a tab, then try again'));
+          }
+          resolve(doc);
+        },
         onerror: () => reject(new Error(`request failed for ${url}`)),
       });
     });

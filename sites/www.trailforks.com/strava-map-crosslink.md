@@ -101,7 +101,8 @@ hardcoding them:
 
 * The full-page map's pill menu is a `react-horizontal-scrolling-menu`;
   items are `div.react-horizontal-scrolling-menu--item[data-key]`. The
-  button is a new item after the `segments` item's separator, styled like
+  button is a new item after the separator of the `overlay-select` item
+  (the Routes/Segments drop-down), styled like
   the "My Routes" link (`[data-testid="my-routes-link"]`).
 * The activity page's map has a control strip; the button goes before
   `[data-testid="fullscreen-toggle-button"]`, styled like the GPX link
@@ -120,6 +121,6 @@ component with no control strip; they're not handled.
   with `.tf-map-floatbtn` children.
 * Strava: the React context property named `terrainEngine` with a
   `getCamera()` whose camera has `getTarget()` and
-  `getScaleMetersPerPixel()`; the `data-key="segments"` menu item;
+  `getScaleMetersPerPixel()`; the `data-key="overlay-select"` menu item;
   the `my-routes-link`, `gpx-download-button` and
   `fullscreen-toggle-button` test ids.

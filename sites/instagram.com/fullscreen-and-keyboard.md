@@ -193,8 +193,8 @@ mouse, or the one most visible on screen.
   off.
 * Keys go through the shared `lib/keyboard-shortcuts.js`, which skips
   them while typing and lists them in the `?` overlay. `s` clicks
-  Instagram's own mute button (the `[role="button"]` inside the volume
-  `[role="slider"]` in the overlay) rather than setting `video.muted`,
+  Instagram's own mute button (the `[role="button"]` in the volume
+  `[role="slider"]` in the overlay, or in its nearest ancestor with one) rather than setting `video.muted`,
   so Instagram's icon and remembered mute setting stay in step. It
   falls back to `video.muted` if that button isn't found.
 * A `MutationObserver` on the document rescans for new videos and

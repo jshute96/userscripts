@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Any site: Navigate without clicking (test helper)
 // @namespace    https://github.com/jshute96/userscripts
-// @version      1.5.1
+// @version      1.5.2
 // @description  Follow a link, go back or open a URL by hovering or with a delayed key, without clicking the page. For testing extension popups that close on a click.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -113,17 +113,45 @@
 
   let hovered = null;
 
+  // Whether the mouse itself moved since the last event. Scrolling the
+  // page under a still mouse sends mouse events too, at the same position.
+  let lastX = null;
+  let lastY = null;
+  function mouseMoved(e) {
+    const moved = e.clientX !== lastX || e.clientY !== lastY;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    return moved;
+  }
+
+  // Set when a link scrolled under the mouse: its countdown starts once
+  // the mouse moves.
+  let waitingForMove = false;
+
+  function followHovered() {
+    waitingForMove = false;
+    const a = hovered;
+    later(HOVER_DELAY_S, `Following ${a.href}`, () => { location.href = a.href; }, true);
+  }
+
   document.addEventListener('mouseover', (e) => {
+    const moved = mouseMoved(e);
     const a = e.target.closest?.('a[href]') ?? null;
     if (a === hovered) return;
     hovered = a;
+    waitingForMove = false;
     if (countdown !== null && !fromHover) return;
-    if (a) {
-      later(HOVER_DELAY_S, `Following ${a.href}`, () => { location.href = a.href; }, true);
+    if (a && moved) {
+      followHovered();
     } else {
       cancel();
       showBadge(IDLE_TEXT);
+      waitingForMove = a !== null;
     }
+  }, true);
+
+  document.addEventListener('mousemove', (e) => {
+    if (mouseMoved(e) && waitingForMove && countdown === null) followHovered();
   }, true);
 
   document.addEventListener('keydown', (e) => {
@@ -170,6 +198,7 @@
     if (!e.persisted) return;
     cancel();
     hovered = null;
+    waitingForMove = false;
     showBadge(IDLE_TEXT);
   });
 

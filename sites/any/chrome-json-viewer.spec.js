@@ -54,6 +54,22 @@ test('keeps numbers and strings as written', async ({ page, loadUserscript, repo
     '{\n  "id": 12345678901234567890,\n  "f": 1.0,\n  "e": 1e3,\n  "neg": -0.50,\n  "s": "<a> & b"\n}');
 });
 
+test('keeps the order of keys, and duplicate ones', async ({ page, loadUserscript, reports }) => {
+  await open(page, loadUserscript, reports, 'data.json',
+    '{"name":"x","2024":{},"1999":[ ],"dup":1,"dup":[{"a":"]}"}],"u":"\\u00e9\\n\\"{,"}');
+  expect(await preText(page)).toBe([
+    '{', '  "name": "x",', '  "2024": {},', '  "1999": [],', '  "dup": 1,', '  "dup": [',
+    '    {', '      "a": "]}"', '    }', '  ],', '  "u": "é\\n\\"{,"', '}',
+  ].join('\n'));
+});
+
+test('formats a string with millions of escapes', async ({ page, loadUserscript, reports }) => {
+  await open(page, loadUserscript, reports, 'data.json', `{"a":"${'\\n'.repeat(8_000_000)}"}`);
+  await expect(page.locator('.json-viewer-bar input')).toBeChecked();
+  await expect(page.locator('.json-viewer-bar .note')).toHaveCount(0);
+  expect(await page.locator('body > pre').evaluate((pre) => pre.textContent.slice(0, 9))).toBe('{\n  "a": ');
+});
+
 test('highlights keys, strings, numbers and literals', async ({ page, loadUserscript, reports }) => {
   await open(page, loadUserscript, reports, 'data.json',
     '{"name": "x \\"q\\" y", "n": -1.5e3, "list": [1, "a:b", false, null]}');

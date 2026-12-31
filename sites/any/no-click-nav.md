@@ -60,9 +60,12 @@ controls, and shows a countdown while a navigation is pending.
     countdown isn't, and hovering doesn't replace it.
 - Hovered links come from a capturing `mouseover` listener
   (`closest('a[href]')`).
+  - Scrolling a link under a still mouse fires `mouseover` too, at the
+    same position as the last mouse event. The countdown then waits
+    until the mouse moves.
 - On a `pageshow` from the back/forward cache, the label is reset,
   since it would otherwise still show the last countdown.
 - Tests: `no-click-nav.spec.js` serves made-up pages at `example.test`
-  and uses Playwright's clock in place of real waits. It reads the
+  and waits for the countdowns in real time. It reads the
   closed shadow root over CDP (Chrome DevTools Protocol), since
   locators can't reach it.

@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Trailforks ↔ Strava: Cross-link maps
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.2
+// @version      0.1.3
 // @description  Adds a button on each site's maps that opens the other site's map at the same location and zoom level.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -227,7 +227,8 @@
   }
 
   function insertStrava() {
-    const segments = document.querySelector('.react-horizontal-scrolling-menu--item[data-key="segments"]');
+    // The Routes/Segments drop-down.
+    const segments = document.querySelector('.react-horizontal-scrolling-menu--item[data-key="overlay-select"]');
     const myRoutes = document.querySelector(MAPS_REF);
     if (segments && myRoutes) {
       const item = document.createElement('div');
@@ -237,7 +238,7 @@
       a.setAttribute(REF_ATTR, MAPS_REF);
       syncClassName(a);
       item.appendChild(a);
-      // After the separator that follows the Segments pill.
+      // After the separator that follows the drop-down.
       let after = segments.nextElementSibling;
       if (!after || !after.className.includes('separator')) after = segments;
       after.insertAdjacentElement('afterend', item);

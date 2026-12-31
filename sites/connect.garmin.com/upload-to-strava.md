@@ -569,16 +569,15 @@ The gear menu's markup, captured with it open:
 
 ```html
 <div class="ActivitySettingsMenu_menuContainer__giAbC">
-  <div class="Menu_menuWrapper__a-liz">
-    <button class="Menu_menuBtn__nELvF">…</button>       <!-- the gear -->
-    <div class="Menu_menuItemWrapper__X00xZ">            <!-- only while open -->
-      <div class="Menu_menuItems__eNgH5 ">Compare</div>
+  <button class="Button_btn__… Button_iconButton__…">…</button>    <!-- the gear -->
+  <div>                                                   <!-- only while open -->
+    <div class="ActionMenu_menu__…">
+      <button class="ActionMenuItem_actionMenuItem__…">Compare</button>
       …
-      <div class="Menu_divider__J1hP1"></div>            <!-- between groups -->
+      <… class="ActionMenuDivider_divider__…">             <!-- between groups -->
 ```
 
-We prepend a `Menu_menuItems` div and a `Menu_divider` div to that
-wrapper, copying both classNames off existing siblings rather than
+We prepend an item div and a divider div to `ActionMenu_menu`, copying both classNames off existing siblings rather than
 hardcoding the build-hashed suffixes — which also means our separator
 tracks whatever Garmin's look like. Verified against the live page: same
 computed font, padding, color and height as a native item, and a

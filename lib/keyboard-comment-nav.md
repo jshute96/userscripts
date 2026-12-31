@@ -263,7 +263,9 @@ These differ between sites for real reasons, so this stays pluggable:
 
 * `intoView` (default) — plain `scrollIntoView` on the window, or a
   computed `window.scrollTo` when `headerOffset()` is non-zero, since
-  `scrollIntoView` has no offset option.
+  `scrollIntoView` has no offset option. Comments with a
+  `scroll-margin-top` (Substack's have 80px) use the computed `scrollTo`
+  too, since `scrollIntoView` would stop that far short.
 * `settle` — `intoView` plus drift correction. `scrollIntoView`
   computes its destination once and animates to that fixed offset; a
   page that lazy-loads images and injects ad slots keeps growing

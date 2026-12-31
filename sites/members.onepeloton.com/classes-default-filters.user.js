@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Peloton: Default filters on class lists
 // @namespace    https://github.com/jshute96/userscripts
-// @version      3.0.4
+// @version      3.0.5
 // @description  Applies your preferred filters on class lists by default, so browsing starts from a useful view. Defaults are configurable per class type from the script menu.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -73,12 +73,14 @@
   // state" as saved defaults. categorySlug duplicates the path;
   // class_type_id is a per-category sub-filter not portable across
   // categories; modal/classId encode transient UI state (open modal,
-  // open class overlay) we don't want to redo on every navigation.
+  // open class overlay) we don't want to redo on every navigation;
+  // is_favorite_ride is the Bookmarks list, not a default for all lists.
   const NON_FILTER_PARAMS = new Set([
     'categorySlug',
     'class_type_id',
     'modal',
     'classId',
+    'is_favorite_ride',
   ]);
 
   // -----------------------------------------------------------------
@@ -149,11 +151,37 @@
     return qs ? pathPart + '?' + qs : pathPart;
   }
 
-  function rewriteCategoryHref(a) {
+  // Peloton's own href for each link we rewrote, so that new defaults
+  // replace the old ones rather than adding to them.
+  const rewritten = new WeakMap(); // anchor -> { original, target }
+
+  function originalHref(a) {
     const href = a.getAttribute('href');
-    if (!isCategoryNavHref(href)) return false;
-    const target = buildFilteredHref(href);
-    if (href === target) return false;
+    const known = rewritten.get(a);
+    // Any other href is a new one from React.
+    return known && known.target === href ? known.original : href;
+  }
+
+  // The filtered address for a class-list link, or null for other links.
+  function filteredHrefFor(a) {
+    const original = originalHref(a);
+    if (!isCategoryNavHref(original)) return null;
+    const target = buildFilteredHref(original);
+    if (a.dataset.testId !== 'searchLink') return target;
+    // The Search icon has the same href as the Bookmarks icon. Peloton's
+    // click handler opens /search/ instead, which has no filters, so we
+    // open the list of all classes, which has them and a search box.
+    const [path, query] = target.split('?');
+    const params = new URLSearchParams(query);
+    params.delete('is_favorite_ride');
+    const qs = params.toString();
+    return qs ? path + '?' + qs : path;
+  }
+
+  function rewriteCategoryHref(a) {
+    const target = filteredHrefFor(a);
+    if (target === null || a.getAttribute('href') === target) return false;
+    rewritten.set(a, { original: originalHref(a), target });
     a.setAttribute('href', target);
     return true;
   }
@@ -218,11 +246,10 @@
     }
     const a = e.target && e.target.closest && e.target.closest('a');
     if (!a) return;
-    const href = a.getAttribute('href');
-    if (!isCategoryNavHref(href)) return;
+    const target = filteredHrefFor(a);
+    if (target === null) return;
     e.preventDefault();
     e.stopPropagation();
-    const target = buildFilteredHref(href);
     console.log(TAG, 'category click → navigating to', target);
     location.assign(target);
   }, true);
@@ -249,6 +276,7 @@
     'cardio':         'cardio',
     'meditation':     'meditation',
     'walking':        'walking',
+    'hiking':         'hiking',
     'running':        'running',
     'rowing':         'rowing',
     'outdoor':        'outdoor',
@@ -266,11 +294,13 @@
       return;
     }
     const card = e.target && e.target.closest &&
-      e.target.closest('[data-test-id="fitnessDisciplinePortalCard"]');
+      e.target.closest('[data-test-id="fitnessDisciplinePortalCard"], [data-test-id="allFitnessDisciplinesCard"]');
     if (!card) return;
+    // The All tile, after the discipline tiles, opens the list of all classes.
+    const isAll = card.dataset.testId === 'allFitnessDisciplinesCard';
     const labelEl = card.querySelector('h1');
-    const label = labelEl ? labelEl.textContent : '';
-    const slug = slugForDisciplineLabel(label);
+    const label = isAll ? 'All' : labelEl ? labelEl.textContent : '';
+    const slug = isAll ? 'all' : slugForDisciplineLabel(label);
     if (!slug) {
       console.log(TAG, 'discipline tile click: unknown label', JSON.stringify(label),
             '— letting React handle it');

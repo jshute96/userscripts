@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Instagram: Fullscreen images and video, video seek bar, keyboard shortcuts
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.1
+// @version      0.1.2
 // @description  View images and videos full screen, add a progress bar on videos, and add keyboard shortcuts to step through posts
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -369,11 +369,23 @@
     }
   }
 
-  // Click Instagram's own mute button, inside its volume slider, so its
+  // Instagram's mute button: the button in or nearest to its volume
+  // slider. Null if there isn't one.
+  function muteButton(overlay) {
+    let el = overlay.querySelector('[role="slider"]');
+    while (el && el !== overlay) {
+      const btn = [...el.querySelectorAll('[role="button"]')].find((b) => !b.contains(el));
+      if (btn) return btn;
+      el = el.parentElement;
+    }
+    return null;
+  }
+
+  // Click Instagram's own mute button, beside its volume slider, so its
   // icon and remembered mute setting stay in step.
   function toggleSound(player) {
     const v = player.video();
-    const btn = player.overlay.querySelector('[role="slider"] [role="button"]');
+    const btn = muteButton(player.overlay);
     if (btn) {
       btn.click();
     } else if (v) {
@@ -387,7 +399,7 @@
   // offset from the corner varies by page. The stylesheet's position is
   // the fallback when it's missing.
   function alignButtons(p) {
-    const mute = p.overlay.querySelector('[role="slider"] [role="button"]');
+    const mute = muteButton(p.overlay);
     if (!mute) return;
     const o = p.overlay.getBoundingClientRect();
     const m = mute.getBoundingClientRect();

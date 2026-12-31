@@ -22,6 +22,8 @@ stable class, and contains a close button identified by its
   DOM whenever the popup is active.
 - `.hb-modal-wrp button[aria-label="close"]` — the X / close button
   inside the modal. Clicking it triggers TechCrunch's own dismissal.
+- `.tc-event-inline-cta .hb-modal-wrp`: an event promotion inside an
+  article, with the same class. The script ignores it.
 
 The popup is injected after page load (by TechCrunch's marketing
 script), so the script cannot rely on it being present at

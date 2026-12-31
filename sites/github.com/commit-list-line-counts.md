@@ -86,6 +86,12 @@ private repos need.
   markup, whose classes had a `ReferencedEventInner-module` prefix
   (`[class*="ReferencedEventInner-module"][class*="commitActions"]`),
   is still matched too.
+  - The newest markup has neither class. Each commit is a single
+    `a[data-hovercard-type="commit"][href*="/commit/"]`, with the short
+    sha in a `[class*="commitId"]` span inside it (`commitId__<hash>`
+    signed out, `ConversationMentions-module__<hash>_commitId` signed in). The counts go in
+    the link, before that span. GitHub serves this layout on some issues
+    and the older one on others.
 
 ### What we assume stays stable
 

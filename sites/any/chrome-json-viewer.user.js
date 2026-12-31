@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chrome: Better JSON viewer
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.2
+// @version      0.1.3
 // @description  Replace Chrome's JSON viewer with one that pretty-prints by default, and has syntax highlighting.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -40,15 +40,44 @@
   if (document.querySelector('[data-json-viewer-bar]')) return;
   log('init');
 
+  // Indents valid JSON as JSON.stringify(value, null, 2) would, but from
+  // its text. A parsed value would lose digits of large numbers, rewrite
+  // 1.0 and 1e3, drop duplicate keys, and move number-like keys first.
+  function format(text) {
+    const out = [];
+    let depth = 0;
+    let previous = '';
+    const newline = () => '\n' + '  '.repeat(depth);
+    for (const [token] of text.matchAll(/"[^"\\]*(?:\\.[^"\\]*)*"|[{}[\],:]|[^\s{}[\],:"]+/g)) {
+      if (token === '}' || token === ']') {
+        depth--;
+        // Empty ones stay on one line.
+        if (previous !== '{' && previous !== '[') out.push(newline());
+      } else if (previous === '{' || previous === '[') {
+        out.push(newline());
+      }
+      // Strings show their characters rather than \u escapes.
+      out.push(token[0] === '"' && token.includes('\\') ? JSON.stringify(JSON.parse(token)) : token);
+      if (token === '{' || token === '[') depth++;
+      else if (token === ',') out.push(newline());
+      else if (token === ':') out.push(' ');
+      previous = token;
+    }
+    return out.join('');
+  }
+
   const original = pre.textContent;
   let pretty = null;
   let parseError = null;
   try {
-    // Keep each number's source text: as doubles, large IDs would lose
-    // digits, and 1.0 or 1e3 would be rewritten.
-    const value = JSON.parse(original, (key, v, context) =>
-      typeof v === 'number' ? JSON.rawJSON(context.source) : v);
-    pretty = JSON.stringify(value, null, 2);
+    const value = JSON.parse(original); // Throws if it isn't valid.
+    try {
+      pretty = format(original);
+    } catch (e) {
+      // A string with millions of escapes overflows the regex's stack.
+      log('formatting from the text failed, using the parsed value:', e.message);
+      pretty = JSON.stringify(value, null, 2);
+    }
   } catch (e) {
     parseError = e.message;
   }

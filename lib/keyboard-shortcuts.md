@@ -165,8 +165,15 @@ That's the very front of the propagation path, ahead of any
 document-level handler the site registered earlier, and
 `stopImmediatePropagation` keeps the site from seeing a keystroke that
 was aimed at the overlay. The listener is added when the overlay opens
-and removed when it closes, so Esc is left completely alone the rest
-of the time.
+and removed when it closes.
+
+The rest of that key press (repeats while it's held, and the `keyup`) is
+hidden from the site too, since The Verge closes its comments drawer on
+the `keyup`. After that, Esc is left completely alone.
+
+If something else (another extension, say) stops the Esc `keydown`
+before the library sees it, Chrome closes the `<dialog>` itself. The
+dialog's `close` event then hides the rest of the key press.
 
 ### What we assume stays stable
 

@@ -29,6 +29,12 @@ Defaults set per class type take priority over the global defaults.
   discipline tile) navigates to e.g.
   `/classes/yoga?difficulty_level=["intermediate","advanced"]&has_workout=["false"]`,
   with the configured filters already active when the page renders.
+- The home page's All tile opens the list of all classes the same way.
+- The Bookmarks icon in the top bar opens your bookmarked classes with
+  the default filters added.
+- The Search icon opens the list of all classes with the default
+  filters. That page has its own search box, which opens Peloton's text
+  search. (Peloton's search page has no filters.)
 - The userscript manager's menu offers up to four commands while viewing a
   `/classes/<slug>` page, in this order:
   - **Set defaults for <Class type>** — captures the current page's
@@ -85,7 +91,7 @@ Defaults set per class type take priority over the global defaults.
   navigations: `categorySlug` (duplicates the path), `class_type_id`
   (per-category sub-filter not portable across categories), `modal`
   and `classId` (transient UI state — open modal, open class
-  overlay). These are listed in `NON_FILTER_PARAMS` and stripped
+  overlay), and `is_favorite_ride` (the Bookmarks list). These are listed in `NON_FILTER_PARAMS` and stripped
   during capture. The capture log line prints which params were
   dropped so the skip list is easy to extend if Peloton adds new
   non-filter params.
@@ -115,6 +121,12 @@ Defaults set per class type take priority over the global defaults.
   rewrite nor an anchor-`closest` click handler can reach them. We
   identify the destination by reading the tile's `<h1>` text and
   mapping it to a slug.
+- The All tile after them is a similar `<div>`, with
+  `data-test-id="allFitnessDisciplinesCard"`.
+- The top bar's Search and Bookmarks icons (`data-test-id="searchLink"`
+  and `"bookmarkLink"`) are anchors with the same href,
+  `/classes/all?is_favorite_ride=["true"]`. Peloton's own click handler
+  sends Search to `/search/?c=all`, which ignores filter params.
 - Discipline-tile labels mostly match the URL slug after lower-casing
   (Strength → `strength`, Yoga → `yoga`, …), but three don't:
   "Tread Bootcamp" maps to `bootcamp` (the original Bootcamp class
@@ -170,6 +182,7 @@ Defaults set per class type take priority over the global defaults.
 - Home-page discipline tiles continue to be identifiable by
   `data-test-id="fitnessDisciplinePortalCard"` and to carry their
   visible label in a child `<h1>`.
+- The All tile and the Search icon keep their `data-test-id`s.
 - Peloton's discipline slugs continue to use the values in
   `DISCIPLINE_SLUGS`. New disciplines will be ignored (and logged)
   until the map is updated, but the tile will still navigate via
@@ -192,7 +205,8 @@ Defaults set per class type take priority over the global defaults.
   carries the configured filter params for that slug (per-slug
   config → `_all` config → hardcoded defaults). The rewrite is
   idempotent: an anchor whose href already equals the target form is
-  left alone. After a save or reset, we trigger a re-walk so existing
+  left alone. Each rewritten anchor's original href is kept, and later
+  rewrites start from that. After a save or reset, we trigger a re-walk so existing
   anchors update without waiting for the next React render. This
   benefits right-click "Copy link" and middle-click / Cmd-click
   "Open in new tab", which use the live DOM `href`.

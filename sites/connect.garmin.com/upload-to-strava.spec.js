@@ -183,4 +183,20 @@ test.describe('Garmin Connect → Strava: Upload new activities with one click',
     await expect.poll(() => gm.openedTabs().map((t) => t.url))
       .toEqual(['https://connect.garmin.com/signin/']);
   });
+
+  // Doesn't click the item, which would upload the activity.
+  test('adds Upload to Strava to an activity\'s gear menu, which the gear closes', async ({ page }) => {
+    await page.goto('https://connect.garmin.com/app/activities');
+    const activity = page.locator('a[href*="/app/activity/"]').first();
+    await expect(activity).toBeVisible({ timeout: 15000 });
+    await page.goto(new URL(await activity.getAttribute('href'), page.url()).href);
+    // The button that the script clicks to close the menu.
+    const gear = page.locator('[class*="ActivitySettingsMenu_menuContainer"] > button');
+    await gear.click({ timeout: 15000 });
+    const item = page.locator('#jshute-garmin-upload-one-to-strava');
+    await expect(item).toBeVisible();
+    await expect(item).toHaveText('Upload to Strava');
+    await gear.evaluate((button) => button.click());
+    await expect(item).toBeHidden();
+  });
 });

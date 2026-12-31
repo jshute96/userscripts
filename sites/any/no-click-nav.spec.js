@@ -99,6 +99,25 @@ test.describe('no-click-nav', () => {
     expect(page.url()).toBe(`${ORIGIN}/one`);
   });
 
+  test('a link scrolled under a still mouse is followed only once the mouse moves', async ({ page }) => {
+    // Room to scroll, with the mouse 200px above the link.
+    await page.evaluate(() => {
+      document.body.style.paddingTop = '300px';
+      document.body.style.height = '3000px';
+    });
+    const box = await page.locator('#to-two').boundingBox();
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2 - 200;
+    await page.mouse.move(x, y);
+    await page.mouse.wheel(0, 200);
+    await expect.poll(() => page.evaluate(() => document.querySelector('#to-two').matches(':hover'))).toBe(true);
+    await page.waitForTimeout(PAST_HOVER_MS);
+    expect(page.url()).toBe(`${ORIGIN}/one`);
+    await page.mouse.move(x + 3, y);
+    await expectBadge(page).toBe(`Following ${ORIGIN}/two in 2s`);
+    await page.waitForURL(`${ORIGIN}/two`);
+  });
+
   test('hovering Back goes back, and moving off it cancels', async ({ page, gm }) => {
     await page.goto(`${ORIGIN}/two`);
     await gm.runScript();

@@ -52,9 +52,12 @@ What we assume stays stable:
 
 How we change it:
 
-* Parse the `<pre>` text and format it with `JSON.stringify(value, null, 2)`.
-  The parse keeps each number's source text (`JSON.rawJSON` in a reviver),
-  so large integers and forms like `1.0` or `1e3` show as sent.
+* Check the `<pre>` text with `JSON.parse`, then indent it token by token,
+  laid out as `JSON.stringify(value, null, 2)` would. Working from the text
+  keeps large integers, forms like `1.0` or `1e3`, duplicate keys and the
+  order of number-like keys as sent.
+  If that fails (a string with millions of escapes overflows the regex's
+  stack), use `JSON.stringify` on the parsed value.
 * Add a `<style>` that hides `.json-formatter-container`, removes the 20px
   `padding-top` the viewer gives the `<pre>` to clear its toolbar, and sets
   the body margin to 0 (plain-text pages have 8px) so our bar spans the
