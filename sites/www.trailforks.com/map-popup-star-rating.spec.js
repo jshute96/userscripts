@@ -1,20 +1,23 @@
 // Tests for map-popup-star-rating.user.js.
 //
 //     scripts/open-browser.sh https://www.trailforks.com
-//     pnpm test
+//     pnpm test sites/www.trailforks.com
 //
-// No login is needed — trail ratings are public. Trails are clicked by
-// calling the map's own tfmap_feature_click() on a rendered feature rather
-// than clicking pixels: the trail lines are a few pixels wide and where they
-// land depends on the viewport, which would make the test flaky for reasons
-// that have nothing to do with the script.
+// Trail ratings are public, but Trailforks lets a logged-out visitor open
+// only a few maps, then shows a page asking for an account. Log in to a
+// (free) account in the test browser to run this spec repeatedly.
+//
+// Trails are clicked by calling the map's own tfmap_feature_click() on a
+// rendered feature rather than clicking pixels: the trail lines are a few
+// pixels wide and where they land depends on the viewport, which would make
+// the test flaky for reasons that have nothing to do with the script.
 //
 // Nothing asserts a particular trail's rating — those change as people vote.
 // The assertions are about shape: a row appears, it reads as a rating, its
 // stars agree with its number, and it appears exactly once.
 
 import path from 'node:path';
-import { test, expect } from '../../test/fixtures.js';
+import { LOGINS, loggedOutMessage, test, expect } from '../../test/fixtures.js';
 
 const SCRIPT_PATH = path.join(import.meta.dirname, 'map-popup-star-rating.user.js');
 // A region map, which is where Trailforks still uses the older popup this
@@ -49,6 +52,15 @@ function watchLogs(page) {
       throw new Error(`No log line matching ${re} — saw: ${JSON.stringify(lines)}`);
     },
   };
+}
+
+// Open a map page, and fail at once if Trailforks asks for an account
+// instead of showing the map.
+async function openMap(page, url) {
+  await page.goto(url);
+  if (await page.getByText('Create a FREE account to browse').count()) {
+    throw new Error(loggedOutMessage(LOGINS.trailforks));
+  }
 }
 
 // Wait until the map has drawn trails we can click.
@@ -102,7 +114,7 @@ test.describe('Trailforks: star rating in map trail popups', () => {
   test('adds a readable rating row to the popup', async ({ page, loadUserscript }) => {
     const logs = watchLogs(page);
     await loadUserscript(SCRIPT_PATH);
-    await page.goto(REGION_MAP);
+    await openMap(page, REGION_MAP);
     await logs.waitFor(/init/);
 
     const ids = await trailIds(page);
@@ -131,7 +143,7 @@ test.describe('Trailforks: star rating in map trail popups', () => {
   test('adds the row once per popup, including on a cached trail', async ({ page, loadUserscript }) => {
     const logs = watchLogs(page);
     await loadUserscript(SCRIPT_PATH);
-    await page.goto(REGION_MAP);
+    await openMap(page, REGION_MAP);
     await logs.waitFor(/init/);
 
     const [first, second] = await trailIds(page, 2);
@@ -154,7 +166,7 @@ test.describe('Trailforks: star rating in map trail popups', () => {
   test('shows the rating of the trail the popup is for', async ({ page, loadUserscript }) => {
     const logs = watchLogs(page);
     await loadUserscript(SCRIPT_PATH);
-    await page.goto(REGION_MAP);
+    await openMap(page, REGION_MAP);
     await logs.waitFor(/init/);
 
     const ids = await trailIds(page);
@@ -180,7 +192,7 @@ test.describe('Trailforks: star rating in map trail popups', () => {
   test('leaves the newer detail panel alone', async ({ page, loadUserscript }) => {
     const logs = watchLogs(page);
     await loadUserscript(SCRIPT_PATH);
-    await page.goto(GENERAL_MAP);
+    await openMap(page, GENERAL_MAP);
     await logs.waitFor(/init/);
 
     const [id] = await trailIds(page, 1);

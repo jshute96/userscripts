@@ -144,7 +144,8 @@ at install time. After editing them in `../SourceMonkey`, run
 Follow the `SourceMonkey-userscripts` skill's "Writing a new script"
 steps, with these specifics for this repo:
 
-* **Browser for a login:** use the test browser (`--existing-browser`;
+* **Browser for a login:** use the test browser
+  (`--existing-browser --browser 9255`;
   see "Browsers" below) rather than `--open-browser`. It's this repo's
   own profile (`.playwright-profile`), where I've signed in to test
   sites, and the one specs connect to.
@@ -244,20 +245,22 @@ this repo.
   the temp browser (Reddit does).
   - `scripts/open-browser.sh [url]` launches Playwright's bundled
     Chromium with a persistent profile (`.playwright-profile`) and CDP
-    on port 9233. Leave it running, and log in to test sites in it once.
-  - `sm-dev` uses it with `--existing-browser` first:
-    `pnpm sm-dev --existing-browser start ...`.
+    on port 9255, in the background. Leave the browser running, and log
+    in to test sites in it once.
+  - `sm-dev` uses it with `--existing-browser --browser 9255` first:
+    `pnpm sm-dev --existing-browser --browser 9255 start ...`.
   - Specs that import `test` connect to it. `pnpm test:temp`
     (`TEMP_BROWSER=1`) runs every spec in a temp browser instead.
-  - It needs SourceMonkey loaded, once per profile:
-    `pnpm sm-dev --existing-browser manager install`.
+  - `open-browser.sh` also installs SourceMonkey if it's missing, and
+    reports what it found and did. Specs run it when the browser or
+    SourceMonkey isn't there.
 * **Don't let Playwright launch the browser.** Both system Chrome
   (`channel: 'chrome'`) and `chromium.launchPersistentContext()` set
   automation flags that Google's bot detection trips on, blocking
   sign-in. Launching the bundled Chromium ourselves and attaching over
   CDP looks "real" to Google. The "Chrome for Testing" banner is the
   sign you're on the right binary.
-* The port is project-specific (9233), so other test browsers can run
+* The port is project-specific (9255), so other test browsers can run
   alongside without connecting to the wrong one.
 * **Site isolation is disabled in `open-browser.sh`**
   (`--disable-features=IsolateOrigins,site-per-process`). With it on,
@@ -287,6 +290,13 @@ this repo.
     hidden browser.
 * Write a spec after the user confirms the script works (see "Creating
   a new userscript"), so it encodes a known-good state.
+* **Specs that need a login** follow the skill's `references/specs.md`.
+  Here:
+  - The Feedly specs are opt-in, with `FEEDLY_TESTS=1`.
+  - `failIfLoggedOut` is in `test/fixtures.js`, and takes the site's
+    entry in `LOGINS` (`test/logins.js`). Add an entry for a new site.
+  - `scripts/check-logins.js` checks all the sites in `LOGINS`, and
+    leaves the sign-in page open for each one that needs a login.
 * Examples worth copying:
   - `sites/any/image-zoom-pan.spec.js`: no site at all. It serves
     generated images at made-up URLs with `page.route`, sets the window

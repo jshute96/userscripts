@@ -40,12 +40,15 @@
 //     # or all specs in throwaway browsers, with no browser to start first
 //     pnpm test:temp
 
-import { spawn } from 'node:child_process';
+import { execFile } from 'node:child_process';
 import fs from 'node:fs';
-import os from 'node:os';
 import path from 'node:path';
+import { promisify } from 'node:util';
 import { chromium } from '@playwright/test';
-import { test as harnessTest } from 'sourcemonkey/harness';
+import { hasSourceMonkey, test as harnessTest } from 'sourcemonkey/harness';
+import { LOGIN_PAGE_GRACE_MS } from './logins.js';
+
+export { LOGINS } from './logins.js';
 
 export const REPO_ROOT = path.resolve(import.meta.dirname, '..');
 
@@ -64,10 +67,11 @@ function findCollectionRoot(file) {
   return REPO_ROOT;
 }
 
-// Port 9233 is project-specific — distinct from SeeWhatISee's 9222
-// so both can run at the same time without tests hitting the wrong
-// browser. Override via PLAYWRIGHT_CDP if needed.
-export const CDP_ENDPOINT = process.env.PLAYWRIGHT_CDP || 'http://127.0.0.1:9233';
+// Port 9255 is this repo's own, so tests don't hit the wrong browser.
+// Not 9222 (the usual CDP port, which many tools use) or 9233 (sm-dev's
+// default). Keep it in sync with scripts/open-browser.sh. Override via
+// PLAYWRIGHT_CDP if needed.
+export const CDP_ENDPOINT = process.env.PLAYWRIGHT_CDP || 'http://127.0.0.1:9255';
 export const TEMP_BROWSER = process.env.TEMP_BROWSER === '1';
 
 // Forward in-page console output to the test runner. Userscripts log
@@ -97,39 +101,75 @@ async function cdpUp() {
   }
 }
 
-// Starts the test browser (scripts/open-browser.sh) when it isn't
-// running, so the first spec that needs it doesn't fail on the connect.
-// Done here rather than before the run, so a run of temp-browser specs
-// opens no window. Only for the default endpoint: PLAYWRIGHT_CDP names
-// a browser of the user's own. Detached, so the browser outlives the
-// worker and the run, and the next run reuses it.
-async function ensureSharedBrowser() {
-  if (process.env.PLAYWRIGHT_CDP || await cdpUp()) return;
-  console.log(`Test browser isn't running on ${CDP_ENDPOINT}. Launching it now.`);
-  // Its output goes to a file rather than a pipe, which would tie the
-  // browser to this worker. Read back if it doesn't come up.
-  const logFile = path.join(os.tmpdir(), 'userscripts-test-browser.log');
-  const out = fs.openSync(logFile, 'w');
-  const child = spawn('bash', [path.join(REPO_ROOT, 'scripts/open-browser.sh')], {
-    detached: true,
-    stdio: ['ignore', out, out],
-  });
-  fs.closeSync(out);
-  child.unref();
-  // open-browser.sh execs Chromium, so an exit means it failed to start.
-  let exited = false;
-  child.on('exit', () => { exited = true; });
-  const deadline = Date.now() + 15000;
-  while (!exited && Date.now() < deadline) {
-    if (await cdpUp()) return;
-    await new Promise((r) => setTimeout(r, 300));
+// Starts the test browser if it isn't running, and installs
+// SourceMonkey in it if it's missing. The script reports what it did.
+// The browser it starts outlives the worker and the run, and the next
+// run reuses it.
+async function openTestBrowser() {
+  try {
+    const { stdout } = await promisify(execFile)(
+      'bash', [path.join(REPO_ROOT, 'scripts/open-browser.sh')], { timeout: 45000 });
+    console.log(stdout.trim());
+  } catch (err) {
+    throw new Error(`scripts/open-browser.sh failed.\n${err.stdout ?? ''}${err.stderr || err.message}`);
   }
-  const output = fs.readFileSync(logFile, 'utf8').trim().split('\n').slice(-10).join('\n');
+}
+
+// Checks for SourceMonkey once per worker, before its tests, so a
+// missing extension doesn't look like every test being broken.
+// PLAYWRIGHT_CDP names a browser of the user's own, which isn't changed.
+async function ensureSourceMonkey(browser) {
+  const context = browser.contexts()[0];
+  // The `context` fixture reports a missing context.
+  if (!context || await hasSourceMonkey(context)) return;
+  if (!process.env.PLAYWRIGHT_CDP) {
+    await openTestBrowser();
+    // The script succeeds without turning on a disabled copy.
+    if (await hasSourceMonkey(context)) return;
+  }
+  const command = `pnpm sm-dev --existing-browser --browser ${CDP_ENDPOINT} manager`;
   throw new Error(
-    (exited ? 'scripts/open-browser.sh failed to start the test browser.'
-      : `The test browser didn't answer on ${CDP_ENDPOINT} within 15 seconds.`) +
-    ` Its output (${logFile}):\n${output}`
+    `SourceMonkey is not installed, or is turned off, in the test browser at ${CDP_ENDPOINT}.\n` +
+    `Install it with \`${command} install\`, or turn it on with \`${command} enable\`. ` +
+    'Or use `pnpm test:temp` for a throwaway browser with no logins.'
   );
+}
+
+// The message for each page now on a sign-in page. The `page` fixture
+// prints it if the test fails, since a failed `expect` shows it only at
+// the end of its call log, or not at all if it gave up first.
+const loggedOutReasons = new WeakMap();
+
+/** The message for a test that needs a login, for an entry of `LOGINS`. */
+export function loggedOutMessage({ site, url }) {
+  return `Not logged in to ${site} in the test browser. ` +
+    `Log in with \`scripts/open-browser.sh ${url}\`, then run the test again.`;
+}
+
+/**
+ * Makes a test fail quickly, saying so, if its page ends up on a
+ * site's sign-in page. Otherwise it would wait out its timeouts for
+ * things that only a logged-in page has. Call it before the first
+ * goto, with an entry of `LOGINS` (logins.js).
+ */
+export function failIfLoggedOut(page, login) {
+  const { loginUrl } = login;
+  const reason = loggedOutMessage(login);
+  let timer;
+  page.on('framenavigated', (frame) => {
+    if (frame !== page.mainFrame()) return;
+    // Another call's sign-in page isn't this one's to clear.
+    if (timer) {
+      clearTimeout(timer);
+      timer = undefined;
+      loggedOutReasons.delete(page);
+    }
+    if (!loginUrl.test(frame.url())) return;
+    loggedOutReasons.set(page, reason);
+    // Whatever the test is waiting for on the page fails with this reason.
+    timer = setTimeout(() => page.close({ reason }).catch(() => {}), LOGIN_PAGE_GRACE_MS);
+  });
+  page.on('close', () => clearTimeout(timer));
 }
 
 // The user-launched browser, for the default mode.
@@ -138,7 +178,9 @@ const sharedBrowser = {
   // if it isn't running. We never close it — that would discard the
   // manual login.
   browser: [async ({}, use) => {
-    await ensureSharedBrowser();
+    // Done here rather than before the run, so a run of temp-browser
+    // specs opens no window.
+    if (!process.env.PLAYWRIGHT_CDP && !await cdpUp()) await openTestBrowser();
     let browser;
     try {
       browser = await chromium.connectOverCDP(CDP_ENDPOINT);
@@ -150,6 +192,7 @@ const sharedBrowser = {
         `Original error: ${err.message}`
       );
     }
+    await ensureSourceMonkey(browser);
     await use(browser);
     // For a CDP-attached browser, browser.close() only severs the
     // CDP connection — the underlying Chromium process keeps
@@ -188,12 +231,13 @@ async function loadUserscriptFixture({ loadUserscript, host }, use) {
 }
 
 // The harness opens a fresh page for each test and closes it after,
-// with any tabs opened during the test (a script's GM_openInTab, say),
-// which keeps injected scripts page-scoped. In the shared browser that
-// includes a tab the user opens by hand while a test runs.
-const page = async ({ page }, use) => {
+// with the tabs the test opened (a script's GM_openInTab, say), which
+// keeps injected scripts page-scoped.
+const page = async ({ page }, use, testInfo) => {
   forwardConsole(page);
   await use(page);
+  const reason = loggedOutReasons.get(page);
+  if (reason && testInfo.status !== testInfo.expectedStatus) console.log(`  ${reason}`);
 };
 
 // In the harness's own browser.

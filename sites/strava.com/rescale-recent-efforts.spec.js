@@ -16,7 +16,7 @@
 // chart that reads correctly.
 
 import path from 'node:path';
-import { test, expect } from '../../test/fixtures.js';
+import { test, expect, failIfLoggedOut, LOGINS } from '../../test/fixtures.js';
 
 const SCRIPT_PATH = path.join(import.meta.dirname, 'rescale-recent-efforts.user.js');
 const CHART = '[data-testid="segment-recent-efforts"]';
@@ -33,6 +33,8 @@ async function segmentCandidates(page) {
   if (process.env.STRAVA_SEGMENT_ID) return [process.env.STRAVA_SEGMENT_ID];
   if (cachedCandidates) return cachedCandidates;
   await page.goto('https://www.strava.com/athlete/segments/starred');
+  // With no login, this waits long enough for `failIfLoggedOut` to act.
+  await page.waitForSelector('a[href^="/segments/"]', { state: 'attached', timeout: 5000 }).catch(() => {});
   // Match on the href shape rather than a selector: the page's own navigation
   // links to /athlete/segments/starred, which an `a[href*="/segments/"]`
   // matches first and which carries no segment id.
@@ -126,6 +128,10 @@ const readChart = () => {
 };
 
 test.describe('Strava: rescale the segment efforts chart', () => {
+  test.beforeEach(({ page }) => {
+    failIfLoggedOut(page, LOGINS.strava);
+  });
+
   test('leaves the chart internally consistent', async ({ page, loadUserscript }) => {
     const logs = watchLogs(page);
     await loadUserscript(SCRIPT_PATH);

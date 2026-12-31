@@ -1,23 +1,29 @@
 // Tests for scroll-index-to-top.user.js.
 //
-// These tests need a Feedly login in the persistent profile. Run the
-// browser launcher in one terminal and leave it running:
+// These tests are skipped unless FEEDLY_TESTS=1 is set, because they
+// open and scroll real feeds in the logged-in account, which can mark
+// articles read.
+//
+// They need a Feedly login in the persistent profile. Open the test
+// browser and log in once (the profile dir persists the session):
 //
 //     scripts/open-browser.sh https://feedly.com
 //
-// Log in once (the profile dir persists the session). Then in a
-// second terminal:
+// Then run:
 //
-//     pnpm test
+//     FEEDLY_TESTS=1 pnpm test sites/feedly.com
 //
 // The tests pick whichever feed appears first on /i/feedIndex — no
 // need to hardcode a subscription URL. Override via FEEDLY_FEED_URL
 // for ad-hoc runs.
 
 import path from 'node:path';
-import { test, expect } from '../../test/fixtures.js';
+import { test, expect, failIfLoggedOut, LOGINS } from '../../test/fixtures.js';
 
 const SCRIPT_PATH = path.join(import.meta.dirname, 'scroll-index-to-top.user.js');
+
+test.skip(process.env.FEEDLY_TESTS !== '1',
+  'Changes the Feedly account (can mark articles read). Set FEEDLY_TESTS=1 to run it.');
 
 // How far down the feed to scroll before navigating to the Index. Has
 // to exceed the Index's own maximum scroll offset, or the carried-over
@@ -118,6 +124,10 @@ async function openScrolledFeed(page) {
 }
 
 test.describe('feedly scroll index to top', () => {
+  test.beforeEach(({ page }) => {
+    failIfLoggedOut(page, LOGINS.feedly);
+  });
+
   test('lands the Index page at the top after g,i from a scrolled feed', async ({ page, loadUserscript }) => {
     await loadUserscript(SCRIPT_PATH);
     await openScrolledFeed(page);

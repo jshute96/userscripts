@@ -11,7 +11,7 @@
 //     pnpm test
 
 import path from 'node:path';
-import { test, expect } from '../../test/fixtures.js';
+import { test, expect, failIfLoggedOut, LOGINS } from '../../test/fixtures.js';
 
 const SCRIPT_PATH = path.join(import.meta.dirname, 'classes-default-filters.user.js');
 
@@ -45,7 +45,8 @@ test.describe('peloton classes default filters', () => {
   // unrewritten href. Seeding nothing is what we want: with no saved
   // config the script falls back to HARDCODED_DEFAULTS, which is
   // what EXPECTED_DIFFICULTY / EXPECTED_HAS_WORKOUT below encode.
-  test.beforeEach(async ({ loadUserscript }) => {
+  test.beforeEach(async ({ page, loadUserscript }) => {
+    failIfLoggedOut(page, LOGINS.peloton);
     await loadUserscript(SCRIPT_PATH);
   });
 

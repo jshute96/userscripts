@@ -1,23 +1,30 @@
 // Tests for sort-filter-presets.user.js.
 //
-// These tests need a Feedly login in the persistent profile. Run the
-// browser launcher in one terminal and leave it running:
+// These tests are skipped unless FEEDLY_TESTS=1 is set, because they
+// change the logged-in account. Opening a real feed can mark articles
+// read, and the tests change that feed's sort and filter without
+// restoring them.
+//
+// They need a Feedly login in the persistent profile. Open the test
+// browser and log in once (the profile dir persists the session):
 //
 //     scripts/open-browser.sh https://feedly.com
 //
-// Log in once (the profile dir persists the session). Then in a
-// second terminal:
+// Then run:
 //
-//     pnpm test
+//     FEEDLY_TESTS=1 pnpm test sites/feedly.com
 //
 // The tests pick whichever feed appears first on /i/feedIndex — no
 // need to hardcode a subscription URL. Override via FEEDLY_FEED_URL
 // for ad-hoc runs.
 
 import path from 'node:path';
-import { test, expect } from '../../test/fixtures.js';
+import { test, expect, failIfLoggedOut, LOGINS } from '../../test/fixtures.js';
 
 const SCRIPT_PATH = path.join(import.meta.dirname, 'sort-filter-presets.user.js');
+
+test.skip(process.env.FEEDLY_TESTS !== '1',
+  'Changes the Feedly account (can mark articles read). Set FEEDLY_TESTS=1 to run it.');
 
 // Cache the discovered feed URL across tests in this worker so we
 // only visit /i/feedIndex once.
@@ -84,7 +91,8 @@ async function clickPresetAndWait(page, preset) {
 }
 
 test.describe('feedly sort/filter presets', () => {
-  test.beforeEach(async ({ loadUserscript }) => {
+  test.beforeEach(async ({ page, loadUserscript }) => {
+    failIfLoggedOut(page, LOGINS.feedly);
     await loadUserscript(SCRIPT_PATH);
   });
 

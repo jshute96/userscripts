@@ -130,7 +130,7 @@ avatar/username row sits above the body).
 ### Testing notes
 
 * Use the regular test browser (`scripts/open-browser.sh`, with
-  `sm-dev --existing-browser`). sm-dev's temp browser, headless or
+  `sm-dev --existing-browser --browser 9255`). sm-dev's temp browser, headless or
   headed, gets Reddit's bot check ("Prove your humanity"). The script
   still starts on the check page, so `start` looks fine, but no posts
   or comments load.

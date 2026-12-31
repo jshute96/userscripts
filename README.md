@@ -208,7 +208,7 @@ with Playwright, using SourceMonkey's test harness.
 - Specs for pages that need no login run in a hidden temporary browser.
 - Specs for sites that need a login use a test browser with a persistent
   profile, where I log in to those sites once. `scripts/open-browser.sh`
-  starts it (with CDP, the Chrome DevTools Protocol, on port 9233), and
+  starts it (with CDP, the Chrome DevTools Protocol, on port 9255), and
   specs start it themselves if it isn't running.
   Playwright doesn't launch this browser itself, because Google's sign-in
   blocks browsers with Playwright's automation flags.
@@ -221,8 +221,8 @@ pnpm install
 pnpm exec playwright install chromium
 
 # Only for sites that need a login: the test browser.
-scripts/open-browser.sh &
-pnpm sm-dev --existing-browser manager install   # load SourceMonkey into it, once
+# This starts it, and opens the sign-in page of each test site that needs a login.
+scripts/check-logins.js
 ```
 
 #### Running tests
@@ -230,8 +230,9 @@ pnpm sm-dev --existing-browser manager install   # load SourceMonkey into it, on
 ```
 pnpm test                                                 # all tests
 pnpm test:temp                                            # all tests, each in a temporary browser
-pnpm exec playwright test sites/feedly.com                # one site's tests
-pnpm exec playwright test -g "Newest preset"              # by test name
+pnpm exec playwright test sites/pinkbike.com              # one site's tests
+FEEDLY_TESTS=1 pnpm test sites/feedly.com                 # Feedly's, skipped otherwise: they can mark articles read
+pnpm exec playwright test -g "small .* images"            # by test name
 ```
 
 #### Getting code from a SourceMonkey checkout (this is unusual)

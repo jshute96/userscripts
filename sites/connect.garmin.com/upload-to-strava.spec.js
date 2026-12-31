@@ -8,17 +8,18 @@
 // coverage of the transfer, which needs a Strava session as well as a
 // Garmin one. See CLAUDE.md → Testing.
 //
-// Needs a Garmin Connect login in the persistent profile. Run the
-// browser launcher in one terminal and leave it running:
+// Needs a Garmin Connect login in the persistent profile, and a Strava
+// one for the tests of its menu. Open the test browser and log in once:
 //
 //     scripts/open-browser.sh https://connect.garmin.com/app/home
+//     scripts/open-browser.sh https://www.strava.com/login
 //
-// Log in once, then in a second terminal:
+// Then run:
 //
 //     pnpm test
 
 import path from 'node:path';
-import { test, expect } from '../../test/fixtures.js';
+import { test, expect, failIfLoggedOut, LOGINS } from '../../test/fixtures.js';
 
 const SCRIPT_PATH = path.join(import.meta.dirname, 'upload-to-strava.user.js');
 const HOME_URL = 'https://connect.garmin.com/app/home';
@@ -28,7 +29,9 @@ const ACTIVITIES_BUTTON_ID = 'jshute-garmin-activities-btn';
 const UPLOAD_BUTTON_ID = 'jshute-garmin-upload-to-strava-btn';
 
 test.describe('Garmin Connect → Strava: Upload new activities with one click', () => {
-  test.beforeEach(async ({ loadUserscript }) => {
+  test.beforeEach(async ({ page, loadUserscript }) => {
+    failIfLoggedOut(page, LOGINS.garmin);
+    failIfLoggedOut(page, LOGINS.strava);
     // Nothing is seeded: what counts as new is read off Strava through
     // GM_xmlhttpRequest, which really runs here but needs a Strava
     // session, so the badge fetch fails harmlessly and no row is
@@ -121,10 +124,12 @@ test.describe('Garmin Connect → Strava: Upload new activities with one click',
     await expect(item).toHaveCount(1, { timeout: 10000 });
 
     const menu = await page.evaluate((id) => {
-      const list = document.querySelector('li.upload-menu ul.options');
+      // Found from our item, since Strava's old and new headers mark up
+      // the menu differently. The labels below show it's the right one.
       const ours = document.getElementById(id);
+      const list = ours.parentElement;
       return {
-        isFirst: !!(list && list.firstElementChild === ours),
+        isFirst: list.firstElementChild === ours,
         labels: [...list.querySelectorAll('li > a')].map(a => a.textContent.trim()),
         href: ours.querySelector('a').getAttribute('href'),
       };

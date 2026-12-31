@@ -8,7 +8,7 @@
 //     pnpm test
 
 import path from 'node:path';
-import { test, expect } from '../../test/fixtures.js';
+import { test, expect, failIfLoggedOut, LOGINS } from '../../test/fixtures.js';
 
 const SCRIPT_PATH = path.join(import.meta.dirname, 'activity-tcx-download.user.js');
 const BUTTON_ID = 'jshute-garmin-tcx-download-btn';
@@ -37,7 +37,8 @@ async function getActivityId(page) {
 }
 
 test.describe('Garmin Connect: TCX download button on activity page', () => {
-  test.beforeEach(async ({ loadUserscript }) => {
+  test.beforeEach(async ({ page, loadUserscript }) => {
+    failIfLoggedOut(page, LOGINS.garmin);
     await loadUserscript(SCRIPT_PATH);
   });
 

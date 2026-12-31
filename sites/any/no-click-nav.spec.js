@@ -3,6 +3,10 @@
 // The script's label sits in a closed shadow root, which Playwright's
 // locators can't reach, so `inLabel` reads it over CDP (Chrome DevTools
 // Protocol): `DOM.getDocument` with `pierce` lists closed shadow roots too.
+//
+// The countdowns run in real time. Playwright's fake clock
+// (`page.clock`) only reaches the page's own scripts, and this one runs
+// in the isolated world (`@inject-into content`).
 
 import path from 'node:path';
 
@@ -55,80 +59,78 @@ async function hoverBack(page) {
   await page.mouse.move(box.x, box.y);
 }
 
+// Waits for the label's text to match, checking often, since each second
+// of a countdown shows only briefly.
+const expectBadge = (page) => expect.poll(() => badgeText(page), { intervals: [50] });
+
+// Longer than a hover countdown, to show that a canceled one is over.
+const PAST_HOVER_MS = 2500;
+
 test.describe('no-click-nav', () => {
   test.beforeEach(async ({ page, loadUserscript, gm }) => {
     await page.route(/^https?:\/\/example\.test\//, (route) => {
       const name = new URL(route.request().url()).pathname.slice(1) || 'home';
       return route.fulfill({ contentType: 'text/html', body: pageHtml(name) });
     });
-    await page.clock.install();
     await loadUserscript(SCRIPT, { url: `${ORIGIN}/one` });
     await page.goto(`${ORIGIN}/one`);
     // It's a manual script (@run-at context-menu), so it waits to be run.
     expect(await badgeText(page)).toBe('');
     await gm.runScript();
-    await expect.poll(() => badgeText(page)).toContain('Hover a link 2s');
+    await expectBadge(page).toContain('Hover a link 2s');
     await page.mouse.move(400, 400);
   });
 
   test('hovering a link for 2s follows it', async ({ page, reports }) => {
     await page.hover('#to-two');
-    await expect.poll(() => badgeText(page)).toBe(`Following ${ORIGIN}/two in 2s`);
-    await page.clock.runFor(1000);
-    await expect.poll(() => badgeText(page)).toBe(`Following ${ORIGIN}/two in 1s`);
+    await expectBadge(page).toBe(`Following ${ORIGIN}/two in 2s`);
+    await expectBadge(page).toBe(`Following ${ORIGIN}/two in 1s`);
     expect(page.url()).toBe(`${ORIGIN}/one`);
-    await page.clock.runFor(1000);
     await page.waitForURL(`${ORIGIN}/two`);
     expect(reports.errors()).toEqual([]);
   });
 
   test('moving off the link cancels the countdown', async ({ page }) => {
     await page.hover('#to-two');
-    await expect.poll(() => badgeText(page)).toContain('in 2s');
+    await expectBadge(page).toContain('in 2s');
     await page.hover('#plain');
-    await expect.poll(() => badgeText(page)).toContain('Hover a link 2s');
-    await page.clock.runFor(3000);
+    await expectBadge(page).toContain('Hover a link 2s');
+    await page.waitForTimeout(PAST_HOVER_MS);
     expect(page.url()).toBe(`${ORIGIN}/one`);
   });
 
   test('hovering Back goes back, and moving off it cancels', async ({ page, gm }) => {
     await page.goto(`${ORIGIN}/two`);
     await gm.runScript();
-    await expect.poll(() => badgeText(page)).toContain('Hover a link 2s');
+    await expectBadge(page).toContain('Hover a link 2s');
     await hoverBack(page);
-    await expect.poll(() => badgeText(page)).toBe('Going back in 2s');
+    await expectBadge(page).toBe('Going back in 2s');
     await page.mouse.move(400, 400);
-    await expect.poll(() => badgeText(page)).toContain('Hover a link 2s');
-    await page.clock.runFor(3000);
+    await expectBadge(page).toContain('Hover a link 2s');
+    await page.waitForTimeout(PAST_HOVER_MS);
     expect(page.url()).toBe(`${ORIGIN}/two`);
 
     await hoverBack(page);
-    await expect.poll(() => badgeText(page)).toBe('Going back in 2s');
-    await page.clock.runFor(2000);
+    await expectBadge(page).toBe('Going back in 2s');
     await page.waitForURL(`${ORIGIN}/one`);
   });
 
   test('Alt-C follows the hovered link after 3s, even off the link', async ({ page }) => {
     await page.hover('#to-two');
     await page.keyboard.press('Alt+c');
-    await expect.poll(() => badgeText(page)).toBe(`Following ${ORIGIN}/two in 3s`);
+    await expectBadge(page).toBe(`Following ${ORIGIN}/two in 3s`);
     // A key's countdown survives moving off the link.
     await page.hover('#plain');
-    await page.clock.runFor(2000);
-    await expect.poll(() => badgeText(page)).toBe(`Following ${ORIGIN}/two in 1s`);
-    await page.clock.runFor(1000);
+    await expectBadge(page).toBe(`Following ${ORIGIN}/two in 1s`);
     await page.waitForURL(`${ORIGIN}/two`);
   });
 
   test('Alt-B goes back after 3s', async ({ page, gm }) => {
     await page.goto(`${ORIGIN}/two`);
     await gm.runScript();
-    await expect.poll(() => badgeText(page)).toContain('Hover a link 2s');
+    await expectBadge(page).toContain('Hover a link 2s');
     await page.keyboard.press('Alt+b');
-    await expect.poll(() => badgeText(page)).toBe('Going back in 3s');
-    await page.clock.runFor(2000);
-    expect(page.url()).toBe(`${ORIGIN}/two`);
-    await page.clock.runFor(1000);
+    await expectBadge(page).toBe('Going back in 3s');
     await page.waitForURL(`${ORIGIN}/one`);
   });
 
@@ -142,11 +144,10 @@ test.describe('no-click-nav', () => {
     // With no hovered link, the prompt offers the current URL.
     await expect.poll(() => offered).toBe(`${ORIGIN}/one`);
     // A URL without a scheme gets http:// added.
-    await expect.poll(() => badgeText(page)).toBe('Opening http://example.test/three in 3s');
+    await expectBadge(page).toBe('Opening http://example.test/three in 3s');
     // Cancelling the prompt does nothing.
     page.once('dialog', (dialog) => dialog.dismiss());
     await page.keyboard.press('Alt+l');
-    await page.clock.runFor(3000);
     await page.waitForURL('http://example.test/three');
   });
 });

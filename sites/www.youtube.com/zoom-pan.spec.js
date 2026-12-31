@@ -54,17 +54,21 @@ test.beforeEach(async ({ page, loadUserscript }) => {
   await page.goto(VIDEO_URL);
   const video = page.locator(VIDEO);
   await expect(video).toBeAttached();
-  // Start playback with a real click so the video is laid out in the
-  // frame (while cued it sits parked above the player).
-  const box = await playerBox(page);
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
   // Nobody needs to hear the test run.  (open-browser.sh also passes
   // --mute-audio; this covers a browser launched before that was added.)
   await page.evaluate((sel) => { document.querySelector(sel).muted = true; }, VIDEO);
-  await expect.poll(() => page.evaluate((sel) => {
+  // Get the video playing, so it is laid out in the frame (while cued it
+  // sits parked above the player). It sometimes starts by itself, which
+  // hides the play button. Otherwise it needs a real click, once the
+  // page has painted the button: an earlier click hits nothing.
+  const laidOut = () => page.evaluate((sel) => {
     const v = document.querySelector(sel);
     return v.getBoundingClientRect().top >= v.closest('#movie_player').getBoundingClientRect().top - 1;
-  }, VIDEO)).toBe(true);
+  }, VIDEO);
+  await expect(async () => {
+    if (!await laidOut()) await page.locator('#movie_player .ytp-large-play-button').click({ timeout: 1000 });
+    expect(await laidOut()).toBe(true);
+  }).toPass({ timeout: 15_000 });
   // YouTube keeps rewriting the video's inline style for a moment after
   // playback starts; wait until it has been quiet for a bit, otherwise a
   // drag can land mid-rewrite.
@@ -76,6 +80,7 @@ test.beforeEach(async ({ page, loadUserscript }) => {
       timer = setTimeout(resolve, 1000);
     }).observe(v, { attributes: true, attributeFilter: ['style'] });
   }), VIDEO);
+  const box = await playerBox(page);
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
 });
 
