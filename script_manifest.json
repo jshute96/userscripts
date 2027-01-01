@@ -326,6 +326,7 @@
     },
     {
       "path": "sites/remotedesktop.google.com/connect-to-this-device.user.js",
+      "category": "developer",
       "site_icons": [
         "site-icons/remotedesktop.google.com.png"
       ],
