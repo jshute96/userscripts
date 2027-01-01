@@ -125,10 +125,9 @@ what it is, imports this file, and lists what differs there. In short:
   `scripts/`, with symlinks in this repo's `scripts/` for running by
   hand. We use it with the manifest (see "Our collection").
 
-The SourceMonkey skills are symlinks into
-`node_modules/sourcemonkey/skills/`, a copy of `../SourceMonkey` taken
-at install time. After editing them in `../SourceMonkey`, run
-`pnpm install` here (and in other collections) to pick the edit up.
+The SourceMonkey skills are symlinks into `../SourceMonkey/skills/`, so
+they need that checkout beside this one, and edits made there take
+effect here immediately.
 
 ## Git workflow
 

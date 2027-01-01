@@ -4,5 +4,11 @@
       "Bash(google-chrome *)",
       "Bash(xclip -selection clipboard)"
     ]
+  },
+  "enabledPlugins": {
+    "sourcemonkey@sourcemonkey-skills": false,
+    "sourcemonkey-tampermonkey@sourcemonkey-skills": false,
+    "sourcemonkey-violentmonkey@sourcemonkey-skills": false,
+    "sourcemonkey-greasyfork@sourcemonkey-skills": false
   }
 }
