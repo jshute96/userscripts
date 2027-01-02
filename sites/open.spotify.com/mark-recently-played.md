@@ -21,11 +21,17 @@ username from there the first time it runs, and remembers it. If you
 switch last.fm accounts, use the script's **Reset last.fm user** menu
 item to pick up the new one.
 
+If the script can't read your history until you do something on last.fm,
+such as logging in, it shows a notice with a link. Marking resumes when
+you return to the Spotify tab.
+
 ## Visible changes
 
 - Tracks played on last.fm in the past 7 days get a green bar on the
   left and a light green tint.
 - A tooltip on each marked track says how long ago it was played.
+- A yellow notice at the top right appears when you need to open last.fm to
+  log in or pass its browser check.
 
 ## Implementation
 
@@ -41,13 +47,13 @@ item to pick up the new one.
   The menu item `Reset last.fm user (<name>)`, shown while one is
   stored, deletes it and refetches, reading the name again.
   If there's no stored username and the header shows no login, the
-  script logs it and marks nothing, retrying after the refetch interval.
+  script marks nothing and shows the notice described below.
   Once the username is stored, logging out of last.fm doesn't matter
   for a public history: play times fall back to the row tooltips. For a
   private history, a logged-out library page shows the profile's Top
   Tracks instead, in the same `tr.chartlist-row` markup but with no
   play times. Rows without a time are never counted, and a first page
-  with none is logged as an error.
+  with none is an error, and shows the notice.
 - **History:** `https://www.last.fm/user/<user>/library?page=N`, 50
   scrobbles per page, newest first. Pages are fetched in order until a
   scrobble is older than 7 days (a rolling 7x24 hours), capped at 15
@@ -64,6 +70,20 @@ item to pick up the new one.
 - Problems (no login, no visible scrobbles, failed pages, no plays in
   the window) are logged with `GM_log`, so they appear in the
   manager's log for the script as well as the page console.
+- **Notice:** problems the user can fix on last.fm also show a notice
+  on the Spotify page (`#recent-plays-notice`), linking to last.fm:
+  - last.fm's bot check, a page titled `Client Challenge` that comes
+    in place of the one requested. It's separate from being logged out,
+    and opening last.fm in a tab normally clears it.
+  - No login when there's no stored username.
+  - No visible scrobbles, as for a private history when logged out.
+
+  After one of these, the script refetches each time the tab becomes
+  visible or its window gets focus, without waiting out the 5 minutes,
+  and removes the notice once a fetch works. The bot check also shows
+  the notice when it interrupts a later page of the history. A closed notice stays closed until then, unless
+  the problem changes. Other failures, such as network errors, are only
+  logged.
 - The history is refetched on SPA navigation (`urlchange`) and when
   the tab becomes visible, if it's more than 5 minutes old.
 

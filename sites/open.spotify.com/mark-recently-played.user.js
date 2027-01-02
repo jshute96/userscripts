@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Spotify: Mark recently played tracks, from last.fm history
 // @namespace    https://github.com/jshute96/userscripts
-// @version      0.1.2
+// @version      0.1.3
 // @description  Marks tracks in playlists and albums that your last.fm history shows you played in the past week, so you can see where you left off.
 // @author       Jeff Shute <jshute@gmail.com>
 // @license      MIT
@@ -43,6 +43,7 @@
   // attribute when selection changes, which would drop ours.
   const MARK_ATTR = 'data-recent-plays';
   const MARKED = `[data-testid="tracklist-row"][${MARK_ATTR}]`;
+  const NOTICE_ID = 'recent-plays-notice';
   // The selected row gets a brighter green in place of Spotify's grey.
   const UNSELECTED = '[role="row"]:not([aria-selected="true"]) > ';
   const SELECTED = '[role="row"][aria-selected="true"] > ';
@@ -72,12 +73,90 @@
       border-radius: 2px;
       background: #1ed760;
     }
+    /* Sits below the top bar. Amber stands out against Spotify's dark
+       background and green controls. */
+    #${NOTICE_ID} {
+      position: fixed;
+      right: 24px;
+      top: 76px;
+      z-index: 10000;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      max-width: 360px;
+      padding: 12px 16px;
+      border-radius: 6px;
+      background: #ffc933;
+      color: #000;
+      font-size: 14px;
+      line-height: 1.4;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.7);
+    }
+    #${NOTICE_ID} a {
+      color: #000;
+      font-weight: bold;
+      text-decoration: underline;
+    }
+    #${NOTICE_ID} button {
+      padding: 0 4px;
+      border: none;
+      background: none;
+      color: #000;
+      font-size: 18px;
+      line-height: 1;
+      cursor: pointer;
+    }
+    #${NOTICE_ID} button:hover {
+      opacity: 0.6;
+    }
   `);
 
   // key "title|artist" -> most recent play time (ms)
   let plays = new Map();
   let fetchedAt = 0;
   let fetching = null;
+  // Set after a failure the user has to fix on last.fm, until a fetch works.
+  let needsUser = false;
+  // Text of the notice the user closed, so it stays closed until a fetch
+  // works. A different problem still shows its own notice.
+  let dismissedNotice = null;
+
+  // A problem the user can fix on last.fm. `notice` is the text to show.
+  function userError(message, notice) {
+    return Object.assign(new Error(message), { notice });
+  }
+
+  function hideNotice() {
+    document.getElementById(NOTICE_ID)?.remove();
+  }
+
+  function showNotice(text) {
+    hideNotice();
+    if (text === dismissedNotice) return;
+    const box = document.createElement('div');
+    box.id = NOTICE_ID;
+    box.setAttribute('role', 'status');
+
+    const body = document.createElement('div');
+    const link = document.createElement('a');
+    link.href = LASTFM + '/';
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Open last.fm';
+    body.append(`Can't mark recently played tracks. ${text} `, link);
+
+    const close = document.createElement('button');
+    close.type = 'button';
+    close.textContent = '×';
+    close.setAttribute('aria-label', 'Close');
+    close.addEventListener('click', () => {
+      dismissedNotice = text;
+      hideNotice();
+    });
+
+    box.append(body, close);
+    document.body.append(box);
+  }
 
   // Lowercase, strip accents, drop version suffixes like " - Remastered"
   // and "(Reclaimed)", and collapse punctuation, since the two sites
@@ -100,12 +179,13 @@
         method: 'GET',
         url,
         onload: (r) => {
-          if (r.status !== 200) return reject(new Error(`HTTP ${r.status} for ${url}`));
           const doc = new DOMParser().parseFromString(r.responseText, 'text/html');
           // last.fm's bot check, which comes in place of the page.
           if (/^\s*client challenge/i.test(doc.title)) {
-            return reject(new Error('last.fm is asking for a browser check; open last.fm in a tab, then try again'));
+            return reject(userError('last.fm is asking for a browser check; open last.fm in a tab',
+              'last.fm needs to check your browser.'));
           }
+          if (r.status !== 200) return reject(new Error(`HTTP ${r.status} for ${url}`));
           resolve(doc);
         },
         onerror: () => reject(new Error(`request failed for ${url}`)),
@@ -121,7 +201,10 @@
     const doc = await get(LASTFM + '/');
     const link = doc.querySelector('a.auth-link[href^="/user/"]');
     user = link && decodeURIComponent(link.getAttribute('href').split('/')[2]);
-    if (!user) throw new Error('not logged in to last.fm, so no username; log in there');
+    if (!user) {
+      throw userError('not logged in to last.fm, so no username; log in there',
+        'Log in to last.fm in this browser.');
+    }
     log('found last.fm user', user);
     GM_setValue('lastfmUser', user);
     updateMenu();
@@ -143,6 +226,7 @@
     GM_deleteValue('lastfmUser');
     updateMenu();
     fetchedAt = 0;
+    dismissedNotice = null;
     refresh();
   }
 
@@ -158,10 +242,12 @@
     return new Date(`${m[1]} ${m[2]} ${m[3]} ${hour}:${m[5]}`).getTime();
   }
 
+  // Returns the plays found, and the error that cut the fetch short, if any.
   async function fetchHistory() {
     const user = await lastfmUser();
     const cutoff = Date.now() - HISTORY_DAYS * 24 * 3600 * 1000;
     const found = new Map();
+    let error = null;
     for (let page = 1; page <= MAX_PAGES; page++) {
       let doc;
       try {
@@ -170,6 +256,7 @@
         // Keep what the earlier pages found: the newest plays matter most.
         if (page === 1) throw e;
         warn(`stopped at page ${page}, keeping the plays found so far:`, e.message);
+        error = e;
         break;
       }
       // Only rows with a play time are scrobbles. When the history is
@@ -180,7 +267,8 @@
         .filter(({ time }) => !Number.isNaN(time));
       if (!rows.length) {
         if (page === 1) {
-          throw new Error(`no scrobbles visible for ${user}; if the history is private, log in to last.fm`);
+          throw userError(`no scrobbles visible for ${user}; if the history is private, log in to last.fm`,
+            `No plays are visible for last.fm user ${user}. If your history is private, log in to last.fm.`);
         }
         break;
       }
@@ -196,15 +284,22 @@
       if (reachedCutoff) break;
       if (page === MAX_PAGES) warn('stopped at', MAX_PAGES, 'pages before reaching', HISTORY_DAYS, 'days');
     }
-    return found;
+    return { found, error };
   }
 
   function refresh() {
     if (fetching || Date.now() - fetchedAt < STALE_MS) return;
     fetching = fetchHistory()
-      .then((found) => {
+      .then(({ found, error }) => {
         plays = found;
         fetchedAt = Date.now();
+        needsUser = !!error?.notice;
+        if (needsUser) {
+          showNotice(error.notice);
+        } else {
+          dismissedNotice = null;
+          hideNotice();
+        }
         (plays.size ? log : warn)('loaded', plays.size, 'tracks played in the last', HISTORY_DAYS, 'days');
         markRows();
       })
@@ -212,8 +307,14 @@
         // Wait out the usual interval before trying again, rather than
         // retrying on every navigation.
         fetchedAt = Date.now();
-        warn('failed to load last.fm history:', e.message,
-          `(retrying in ${STALE_MS / 60000} minutes)`);
+        if (e.notice) {
+          needsUser = true;
+          showNotice(e.notice);
+        }
+        const retry = needsUser
+          ? 'will retry when you return to this tab'
+          : `will retry on navigation or return to this tab, after ${STALE_MS / 60000} minutes`;
+        warn('failed to load last.fm history:', e.message, `(${retry})`);
       })
       .finally(() => { fetching = null; });
   }
@@ -265,7 +366,17 @@
   else if (window.navigation) window.navigation.addEventListener('currententrychange', refresh);
   else log('no urlchange event or Navigation API; in-page navigation is not tracked');
   document.addEventListener('visibilitychange', () => {
-    if (document.visibilityState === 'visible') refresh();
+    if (document.visibilityState !== 'visible') return;
+    // The user may be coming back from fixing the problem on last.fm.
+    if (needsUser) fetchedAt = 0;
+    refresh();
+  });
+  // When last.fm is open in another window, this tab can stay visible the
+  // whole time, so only focus shows that the user came back.
+  window.addEventListener('focus', () => {
+    if (!needsUser) return;
+    fetchedAt = 0;
+    refresh();
   });
 
   // For debugging with eval --script.
